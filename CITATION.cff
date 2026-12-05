@@ -1,22 +1,20 @@
 cff-version: 1.2.0
-message: "If you use this code, please cite it as below, together with the paper and the two original datasets."
-title: "Code, data and results for: How reliable are machine-learning models of biofilters? Validation leakage, naive baselines and physics-based alternatives for VOC and H2S biofiltration"
+message: "Please cite the software version actually used and the original data sources. Add the issued version DOI after publication."
 type: software
-version: "1.2.1"
-date-released: 2026-10-24
+title: "Code, data and results for: How reliable are machine-learning models of biofilters? Task-matched validation, naive baselines and physics-based alternatives for VOC and H2S biofiltration"
+version: "1.3.0"
 license: MIT
-doi: 10.5281/zenodo.23183080
 repository-code: "https://github.com/behrad2003/biofilter-ml-honest-validation"
 authors:
   - family-names: "Mashadi Zamani Jalayer"
     given-names: "Behrad"
-    affiliation: "School of Mechatronics Engineering, University of Tehran"
-  - family-names: "Rezaei"
+    affiliation: "Department of Mechatronics, School of Intelligent Systems, University of Tehran"
+  - family-names: "Rezaee"
     given-names: "Alireza"
-    affiliation: "School of Mechatronics Engineering, University of Tehran"
+    affiliation: "Department of Mechatronics, School of Intelligent Systems, University of Tehran"
   - family-names: "Borazjani"
     given-names: "Arshia"
-    affiliation: "School of Mechatronics Engineering, University of Tehran"
+    affiliation: "Department of Mechatronics, School of Intelligent Systems, University of Tehran"
   - family-names: "Shamsi Saeedabad"
     given-names: "Alireza"
-    affiliation: "School of Mechatronics Engineering, University of Tehran"
+    affiliation: "Department of Mechatronics, School of Intelligent Systems, University of Tehran"

@@ -1,0 +1,13 @@
+scheme,model,RMSE,MAE,R2
+Random 80/20 (as in the paper),XGBoost (unconstrained),0.9,0.73,0.99
+Random 80/20 (as in the paper),XGBoost (monotone in EBRT),1.5,1.12,0.967
+Random 80/20 (as in the paper),Physics + GP residual (hybrid),0.79,0.65,0.993
+Leave-one-condition-out,XGBoost (unconstrained),1.7,1.33,0.971
+Leave-one-condition-out,XGBoost (monotone in EBRT),2.98,1.98,0.911
+Leave-one-condition-out,Physics + GP residual (hybrid),1.56,1.28,0.975
+Leave-one-MC-level-out,XGBoost (unconstrained),8.38,5.71,0.294
+Leave-one-MC-level-out,XGBoost (monotone in EBRT),8.17,5.62,0.33
+Leave-one-MC-level-out,Physics + GP residual (hybrid),3.87,2.7,0.85
+Leave-one-EBRT-level-out,XGBoost (unconstrained),13.9,10.25,-0.942
+Leave-one-EBRT-level-out,XGBoost (monotone in EBRT),13.95,10.49,-0.956
+Leave-one-EBRT-level-out,Physics + GP residual (hybrid),9.07,6.73,0.174

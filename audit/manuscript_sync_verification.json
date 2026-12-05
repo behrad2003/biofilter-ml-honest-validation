@@ -1,0 +1,10 @@
+{
+  "C_main_table_numeric_entries_checked": 48,
+  "new_A_XGBoost_table_entries_checked": 6,
+  "latex_references_defined": true,
+  "latex_environments_balanced": true,
+  "antenna_citation_restored_once": true,
+  "supplementary_all_cutoffs_present": true,
+  "reading_proofs_compiled_without_undefined_references": true,
+  "note": "Fresh tables were generated from the attached CSV files; no model retraining was performed."
+}

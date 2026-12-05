@@ -1,0 +1,10 @@
+scheme,model,dRMSE_vs_physics,lo,hi,verdict
+Leave-one-condition-out,XGBoost (unconstrained),-3.14,-4.5,-1.83,better than physics
+Leave-one-condition-out,XGBoost (monotone in EBRT),-1.86,-3.74,0.05,no clear difference
+Leave-one-condition-out,Physics + GP residual (hybrid),-3.28,-4.48,-1.99,better than physics
+Leave-one-MC-level-out,XGBoost (unconstrained),3.78,0.1,7.17,worse than physics
+Leave-one-MC-level-out,XGBoost (monotone in EBRT),3.57,0.01,6.9,worse than physics
+Leave-one-MC-level-out,Physics + GP residual (hybrid),-0.73,-1.49,-0.31,better than physics
+Leave-one-EBRT-level-out,XGBoost (unconstrained),4.84,-1.55,11.04,no clear difference
+Leave-one-EBRT-level-out,XGBoost (monotone in EBRT),4.88,-1.49,11.1,no clear difference
+Leave-one-EBRT-level-out,Physics + GP residual (hybrid),-0.0,-0.0,0.0,no clear difference

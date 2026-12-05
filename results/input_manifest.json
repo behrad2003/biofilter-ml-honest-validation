@@ -1,0 +1,20 @@
+[
+  {
+    "input": "DataSet.xlsx",
+    "filename": "DataSet.xlsx",
+    "sha256": "f7d742daeb041a29c1a4c08fb81ab23da02174122d78a0c389b214f60434a19d",
+    "size_bytes": 10314
+  },
+  {
+    "input": "siloxane_workbook",
+    "filename": "Data for Effect of toluene on siloxane biodegradation and microbial communities.xlsx",
+    "sha256": "aefabbfd48358430500ebf1d8d533dc80a7eebe2d9d34081b2e90363fe99b1bb",
+    "size_bytes": 25880
+  },
+  {
+    "input": "toluene_cofeed_clean.csv",
+    "filename": "toluene_cofeed_clean.csv",
+    "sha256": "4f01a600107638a4cd6e9ef00ead8e158de915ad51b0b5a87574aa3e5eaa2e69",
+    "size_bytes": 10445
+  }
+]

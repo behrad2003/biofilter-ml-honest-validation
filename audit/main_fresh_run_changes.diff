@@ -1,0 +1,219 @@
+--- previous/main.tex
++++ fresh_run/main.tex
+@@ -86,10 +86,10 @@
+ Contact & behradmzjalayer@ut.ac.ir \\
+ Year first available & 2026 \\
+ Hardware required & Standard personal computer or cloud notebook (no \mbox{GPU} required) \\
+-Software required & Python 3.12 with NumPy, pandas, SciPy, scikit-learn, XGBoost, matplotlib and openpyxl (recorded versions in the accompanying \texttt{requirements.txt}); analyses were run in Kaggle \\
++Software required & Python 3.13 with NumPy, pandas, SciPy, scikit-learn, XGBoost, matplotlib and openpyxl (recorded versions in the accompanying \texttt{requirements.txt}); analyses were run in Kaggle \\
+ Language & Python \\
+-Program size & Supplied notebook: approximately 1.1\,MB, including saved outputs \\
+-Run time & Runtime depends on the analyses selected; a complete end-to-end runtime was not recorded \\
++Program size & Supplied notebook: approximately 60\,kB of code and text; executed notebook approximately 2.7\,MB \\
++Run time & Approximately 31\,min for the supplied complete Kaggle run (from output-folder creation to final export) \\
+ Licence & MIT \\
+ Availability and cost & Free. Zenodo version 1.2.1 (core analysis): \url{https://doi.org/10.5281/zenodo.23614289}. All versions: \url{https://doi.org/10.5281/zenodo.23182467}. GitHub: \url{https://github.com/behrad2003/biofilter-ml-honest-validation} \\
+ Data & Dataset~A \citep{Xue2024}: cleaned table in the core repository. Dataset~B: \citet{ZareiData2025}. Dataset~C: \citet{SiloxaneData2026} \\
+@@ -285,16 +285,16 @@
+ 
+ Ridge, SVR-RBF, random forest and XGBoost were fitted with training-fold median imputation and standardisation of numeric predictors; the packing indicator was one-hot encoded with unknown categories ignored. Targets remained in RE percentage points. Hyperparameters were selected within each outer training set using up to three expanding, unique-day validation windows (approximate cut positions 45, 60 and 75\,\% of its observed days), minimising mean validation MAE. The grids were ridge $\alpha\in\{0.1,1,10,100\}$; SVR $C\in\{0.3,3,30\}$ and $\varepsilon\in\{0.05,0.2\}$; forest minimum leaf size $\{2,5,10\}$ (200 trees); and XGBoost depth $\{1,2\}$ and minimum child weight $\{1,3\}$ (200 trees, learning rate 0.05, subsample 0.8). Defaults were retained when fewer than two feasible inner folds were available. The inner scheme remained time-ordered for all outer tasks; it was not a matched leave-stage- or leave-reactor-out tuning scheme.
+ 
+-The mixed-time comparator used deterministic five-fold \texttt{GroupKFold} by day, keeping simultaneous reactor records together. Although the notebook names it \texttt{random\_day}, it is not a shuffled random split. Its MAE was calculated from pooled out-of-fold predictions. Time-ordered holdouts fitted once to days strictly before 94, 108 or 124 and tested on all later eligible observations; these are conditional predictions using reported test-day inputs, not fixed-horizon recursive forecasts. Complete stage and reactor holdouts were also computed in the notebook. The present quantitative comparison reports the five-fold and day-108 summary; the other implemented holdouts are not used to support numerical claims here. The two reported splitting designs are illustrated in Fig.~\ref{fig:validation_designs}d. Earlier single-split, minimal-input analyses were superseded by this expanded workflow and were not mixed into its results.
+-
+-Training-mean and training-median predictions used identical holdouts. MAE, RMSE and mean signed error were computed separately by pollutant and feature set; no additional confidence intervals or significance tests were available for this extension. The day-108 cut leaves 33/42 L3 and 35/45 D4 training/test records. The notebook implements three temporal cutoffs, but its saved multi-cutoff display is truncated; the complete day-108 summary is available. Robustness of this summary to the cutoff choice cannot therefore be established from the saved outputs alone. Ratios between mixed-time and temporal errors describe different test distributions and training sizes, not an identified causal effect of leakage. Moreover, with one reactor per packing material, reactor transfer is confounded with packing; ignoring an unseen category does not identify its effect.
++The mixed-time comparator used deterministic five-fold \texttt{GroupKFold} by day, keeping simultaneous reactor records together. It is not a shuffled random split. Its MAE was calculated from pooled out-of-fold predictions. Time-ordered holdouts fitted once to days strictly before 94, 108 or 124 and tested on all later eligible observations; these are conditional predictions using reported test-day inputs, not fixed-horizon recursive forecasts. Complete stage and reactor holdouts were also computed in the notebook. The main quantitative comparison reports the five-fold and day-108 summary; temporal-cutoff sensitivity is reported separately. Complete stage and reactor results are retained in the accompanying CSV files. The two reported splitting designs are illustrated in Fig.~\ref{fig:validation_designs}d. 
++
++Training-mean and training-median predictions used identical holdouts. MAE, RMSE and mean signed error were computed separately by pollutant and feature set; no additional confidence intervals or significance tests were available for this extension. The day-108 cut leaves 33/42 L3 and 35/45 D4 training/test records. Complete metrics for the three temporal cutoffs are supplied in Supplementary Table S11. Ratios between mixed-time and temporal errors describe different test distributions and training sizes, not an identified causal effect of leakage. Moreover, with one reactor per packing material, reactor transfer is confounded with packing; ignoring an unseen category does not identify its effect.
+ 
+ 
+ 
+ \subsection{Software and reproducibility}
+ \label{sec:software}
+ 
+-The analyses were implemented in Python 3.12.13 using NumPy, pandas, SciPy \citep{Virtanen2020}, scikit-learn \citep{Pedregosa2011}, XGBoost \citep{Chen2016}, matplotlib and openpyxl. The supplied Kaggle notebook contains the core and siloxane analyses with saved execution outputs; package versions are provided in \texttt{requirements.txt}. Dataset~A requires \texttt{toluene\_cofeed\_clean.csv}, Dataset~B requires \texttt{DataSet.xlsx}, and Dataset~C requires the original siloxane workbook. These input files are referenced by the code but are not embedded in the notebook.
++The reported run used Python 3.13.16 using NumPy, pandas, SciPy \citep{Virtanen2020}, scikit-learn \citep{Pedregosa2011}, XGBoost \citep{Chen2016}, matplotlib and openpyxl. The supplied execution record contains 23 sequentially executed code cells with no recorded errors. The clean notebook has identical code-cell sources with execution outputs removed. Package versions, input hashes and output hashes are supplied in \texttt{requirements.txt} and the run manifests. The recorded versions include NumPy 2.1.3, SciPy 1.16.3, scikit-learn 1.6.1 and XGBoost 3.4.1. Dataset~A requires \texttt{toluene\_cofeed\_clean.csv}, Dataset~B requires \texttt{DataSet.xlsx}, and Dataset~C requires the original siloxane workbook. These input files are referenced by the code but are not embedded in the notebook.
+ 
+ % =====================================================================
+ \section{Results}
+@@ -315,9 +315,9 @@
+ \subsection{Errors and rankings under random and grouped holdouts}
+ \label{sec:res_random}
+ 
+-Under random 5-fold splitting of Dataset~A, the flexible regressors had lower errors than the training mean; ridge and the mechanistic model also had slightly lower MAEs, although their $R^2$ values were close to zero (Table~\ref{tab:resA}, Fig.~\ref{fig:random}a). Individual seeds suggested even higher accuracy ($R^2$ 0.41--0.79 for XGBoost and 0.46--0.70 for SVR-RBF; Supplementary Table S5). When whole phases were withheld, every model obtained a negative $R^2$ and none improved on the training mean (MAE \SI{259}{\milli\gram\per\cubic\metre}, about 16 percentage points of RE); the ML errors rose 1.8- to 3.2-fold, against about 11\,\% for the training mean. With only eight blocks, all confidence intervals of these differences included zero: no model showed a clear advantage over the naive baseline in these comparisons, and the intervals also did not establish that the ML models were worse. A leave-one-block sensitivity check did not alter this finding (Supplementary Table S6). The hardest block was phase~II of reactor~A (MAE $\geq$ \SI{484}{\milli\gram\per\cubic\metre} for every model), where ethyl acetate enhanced toluene removal, an effect absent from all training blocks.
+-
+-Withholding an entire reactor confronted the models with an unseen co-pollutant. The mechanistic model had the lowest observed MAE; random forest and XGBoost were each \SI{144}{\milli\gram\per\cubic\metre} higher (95\,\% block-bootstrap intervals 63--228 and 31--259, respectively). Thus, their advantage under random splitting did not carry over to this two-reactor test.
++Under random 5-fold splitting of Dataset~A, the flexible regressors had lower errors than the training mean; ridge and the mechanistic model also had slightly lower MAEs, although their $R^2$ values were close to zero (Table~\ref{tab:resA}, Fig.~\ref{fig:random}a). Individual seeds suggested even higher accuracy ($R^2$ 0.41--0.80 for XGBoost and 0.46--0.70 for SVR-RBF; Supplementary Table S5). When whole phases were withheld, every model obtained a negative $R^2$ and none improved on the training mean (MAE \SI{259}{\milli\gram\per\cubic\metre}, about 16 percentage points of RE); the ML errors rose 1.8- to 3.2-fold, against about 11\,\% for the training mean. With only eight blocks, all confidence intervals of these differences included zero: no model showed a clear advantage over the naive baseline in these comparisons, and the intervals also did not establish that the ML models were worse. A leave-one-block sensitivity check did not alter this finding (Supplementary Table S6). The hardest block was phase~II of reactor~A (MAE $\geq$ \SI{484}{\milli\gram\per\cubic\metre} for every model), where ethyl acetate enhanced toluene removal, an effect absent from all training blocks.
++
++Withholding an entire reactor confronted the models with an unseen co-pollutant. The mechanistic model had the lowest observed MAE; random forest and XGBoost were each \SI{144}{\milli\gram\per\cubic\metre} higher (95\,\% block-bootstrap intervals 63--228 and 31--257, respectively). Thus, their advantage under random splitting did not carry over to this two-reactor test.
+ 
+ \begin{table}[ht]
+ \centering
+@@ -330,12 +330,12 @@
+ \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ Model & MAE & $R^2$ & MAE & $R^2$ & MAE & $R^2$ \\
+ \midrule
+-Training mean & 233 & $-0.03$ & 259 & $-0.28$ & 228 & $-0.02$ \\
+-Mechanistic (Eq.~\ref{eq:mechA}) & 225 & $-0.01$ & 298 & $-0.69$ & 191 & 0.12 \\
+-Ridge & 215 & 0.02 & 380 & $-2.16$ & 390 & $-2.27$ \\
+-SVR-RBF & 123 & 0.57 & 365 & $-1.99$ & 220 & $-0.09$ \\
+-Random forest & 128 & 0.51 & 326 & $-1.53$ & 336 & $-1.12$ \\
+-XGBoost & 102 & 0.64 & 325 & $-2.07$ & 336 & $-1.55$ \\
++Training mean & 233 & -0.03 & 259 & -0.28 & 228 & -0.02 \\
++Mechanistic (Eq.~\ref{eq:mechA}) & 225 & -0.01 & 298 & -0.69 & 191 & 0.12 \\
++Ridge & 215 & 0.02 & 380 & -2.16 & 390 & -2.27 \\
++SVR-RBF & 123 & 0.57 & 365 & -1.99 & 220 & -0.09 \\
++Random forest & 128 & 0.51 & 326 & -1.53 & 336 & -1.12 \\
++XGBoost & 102 & 0.64 & 328 & -2.10 & 335 & -1.54 \\
+ \bottomrule
+ \end{tabular}
+ \end{table}
+@@ -393,7 +393,7 @@
+ \subsection{Robustness to hyperparameter tuning}
+ \label{sec:tuning}
+ 
+-The tested tuning grids did not remove the grouped-validation failures (Table~\ref{tab:tuning}). Under random splitting of Dataset~A, tuning lowered the SVR-RBF error from 123 to \SI{71}{\milli\gram\per\cubic\metre} ($R^2$ rose from 0.57 to 0.86), but this improvement did not generalise to grouped holdouts. Under leave-one-phase-out validation, no tuned model differed clearly from the mechanistic model, and the best (SVR-RBF) was only marginally below the training mean. Under cross-reactor validation, tuned random forest and XGBoost remained clearly worse than the mechanistic model ($+58$ and \SI{+119}{\milli\gram\per\cubic\metre}; 95\,\% CI 24--94 and 45--189). Tuned inflation ratios on Dataset~A (1.6--4.0 for leave-one-phase-out, 1.1--3.6 for cross-reactor) resembled those of the fixed models.
++The tested tuning grids did not remove the grouped-validation failures (Table~\ref{tab:tuning}). Under random splitting of Dataset~A, tuning lowered the SVR-RBF error from 123 to \SI{71}{\milli\gram\per\cubic\metre} ($R^2$ rose from 0.57 to 0.86), but this improvement did not generalise to grouped holdouts. Under leave-one-phase-out validation, no tuned model differed clearly from the mechanistic model, and the best (SVR-RBF) was only marginally below the training mean. Under cross-reactor validation, tuned random forest and XGBoost remained clearly worse than the mechanistic model ($+58$ and \SI{+120}{\milli\gram\per\cubic\metre}; 95\,\% CI 24--94 and 45--190). Tuned inflation ratios on Dataset~A (1.6--4.1 for leave-one-phase-out, 1.1--3.6 for cross-reactor) resembled those of the fixed models.
+ 
+ On Dataset~B, all tuned regressors outperformed the mechanistic model in the condition-out comparison ($-2.2$ to $-2.4$ points), but tuning improved on the fixed settings for only two of the three regressors. Factor-level extrapolation remained difficult. With a withheld moisture level, all tuned regressors were clearly worse than the mechanistic model ($+4.1$ to $+6.1$ points), and the tuned regression model fell well behind the fixed quadratic one, because an inner loop with two training levels cannot identify which structure extrapolates to a third. Tuned inflation ratios were 2.5--3.2 (condition-out) and 8.9--15.6 (level-out). Thus, nested tuning affected error estimates without reversing the main grouped-split comparisons.
+ 
+@@ -408,12 +408,11 @@
+ \multicolumn{5}{@{}l}{\textit{Dataset A (toluene outlet, MAE)}}\\
+ Model & Random 5-fold & Phase-out & Cross-reactor & \\
+ \midrule
+-Ridge & 215 / 217 & 380 / 340 & 390 / 229 & \\
+-SVR-RBF & 123 / 71 & 365 / 255 & 220 / 221 & \\
+-Random forest & 128 / 96 & 326 / 287 & 336 / 250 & \\
+-XGBoost & 102 / 87 & 325 / 347 & 336 / 311 & \\
+-\midrule
+-\multicolumn{5}{@{}l}{\textit{Dataset B (H$_2$S removal efficiency, RMSE)}}\\
++Ridge & 215 / 217 & 380 / 340 & 390 / 229 &  \\
++SVR-RBF & 123 / 71 & 365 / 255 & 220 / 221 &  \\
++Random forest & 128 / 96 & 326 / 287 & 336 / 250 &  \\
++XGBoost & 102 / 86 & 328 / 350 & 335 / 311 &  \\
++\midrule\multicolumn{5}{@{}l}{\textit{Dataset B (H$_2$S removal efficiency, RMSE)}} \\
+ Model & Random 80/20 & Condition-out & MC-level-out & EBRT-level-out \\
+ \midrule
+ MLR (degree tuned) & 2.38 / 0.98 & 3.80 / 2.41 & 3.35 / 8.74 & 10.75 / 10.75 \\
+@@ -427,6 +426,8 @@
+ \label{sec:res_constrained}
+ 
+ A monotonicity constraint did not repair extrapolation (Table~\ref{tab:constrained}): it left the XGBoost error at a withheld EBRT level unchanged, changed it little at a withheld moisture level and increased it under condition-out validation. With other inputs fixed, axis-aligned regression trees remain constant beyond the training range of a feature, so a constraint can order its predictions within that range but cannot produce the lower removal expected at an untested, shorter residence time.
++
++For the monotone learner, the moisture-level-out RMSE difference from the physics model was +3.57 points (95\,\% descriptive bootstrap interval 0.01--6.90); the lower endpoint is close to zero.
+ 
+ Embedding the physics model was more effective. With a withheld condition, the physics + Gaussian-process hybrid had the lowest observed RMSE among the evaluated Dataset~B learners and clearly better than the physics model ($-3.28$ points; 95\,\% CI $-4.48$ to $-1.99$). With a withheld moisture level it was also clearly better than the physics model ($-0.73$; 95\,\% CI $-1.49$ to $-0.31$), mainly at 70 and 90\,\% moisture (MAE 1.28 and 1.50 points), whereas at 30\,\% (5.32) it remained less accurate than the fixed quadratic MLR (4.0), which also kept the lowest RMSE for this scheme (Supplementary Table S8). With an EBRT level withheld, the hybrid and physics model had the same reported RMSE (9.07 points). In this test the residual correction did not improve extrapolation beyond the mechanistic core. Its error was no higher than that of the physics model in the evaluated schemes, and its RMSE was 4.5--4.8 points below unconstrained XGBoost in the two level-out tests.
+ 
+@@ -444,11 +445,11 @@
+ \toprule
+ Model & Random 80/20 & Condition out & MC level out & EBRT level out \\
+ \midrule
+-Physics (Eq.~\ref{eq:mechB}) & 4.54 & 4.84 & 4.60 & \textbf{9.07} \\
+-MLR (quadratic) & 2.38 & 3.80 & \textbf{3.35} & 10.75 \\
+-XGBoost (unconstrained) & 0.89 & 1.71 & 8.38 & 13.91 \\
+-XGBoost (monotone in EBRT) & 1.50 & 3.00 & 8.16 & 13.95 \\
+-Physics + Gaussian-process residual & \textbf{0.79} & \textbf{1.56} & 3.87 & \textbf{9.07} \\
++Physics (Eq.~\ref{eq:mechB}) & 4.54 & 4.84 & 4.60 & 9.07 \\
++MLR (quadratic) & 2.38 & 3.80 & 3.35 & 10.75 \\
++XGBoost (unconstrained) & 0.90 & 1.70 & 8.38 & 13.90 \\
++XGBoost (monotone in EBRT) & 1.50 & 2.98 & 8.17 & 13.95 \\
++Physics + Gaussian-process residual & 0.79 & 1.56 & 3.87 & 9.07 \\
+ \bottomrule
+ \end{tabular}%
+ }
+@@ -462,9 +463,9 @@
+ 
+ In 64 strictly forward 5-day-ahead forecasts on Dataset~A, persistence had the lowest error of all models in the main analysis (MAE \SI{78}{\milli\gram\per\cubic\metre}, about 5 percentage points of RE; Table~\ref{tab:forecast}, Fig.~\ref{fig:forecast}). The simplest hybrid, mechanistic prediction plus the last residual, came closest ($+9$; 95\,\% CI 1--18). Learned residual corrections and direct ML forecasts with a lagged input were less accurate, and the mechanistic model alone, which uses no recent measurement, was the least accurate.
+ 
+-Forecast errors were largest for the six predictions immediately after a phase change (MAE 317--465, compared with 53--93 within phases for models using recent measurements). None captured the magnitude, or in reactor~A the direction, of the step response. The training histories contained no example of each reactor's response to the new co-pollutant level. Within phases the reactors changed slowly and the last measurement was the best predictor. The error reduction of the last-residual hybrid relative to the mechanistic model (87 vs 276) is consistent with the value of recent outlet measurements; no ablation isolated the contribution of its mechanistic part. Persistence was competitive at the 5-day sampling interval, in line with the importance of recent observations in wastewater forecasting \citep{Wang2026}.
+-
+-The ranking was insensitive to the start day and horizon (Supplementary Table S1 and Fig.~S1). Among the models of the main analysis, persistence had the lowest MAE in all 12 settings (73--\SI{172}{\milli\gram\per\cubic\metre}); the mechanistic + last-residual hybrid ranked second but was clearly worse in every setting ($+9$ to $+28$), as was direct XGBoost ($+24$ to $+63$). The adaptive hybrid was never better ($+17$ to $+90$) and clearly worse in six settings; 15~days ahead its MAE reached 234--252, against 146--172 for persistence, as errors in the fitted activity dynamics accumulate. Inlet concentrations at the target day were treated as known, which favours the model-based forecasts.
++Forecast errors were largest for the six predictions immediately after a phase change (MAE 317--468, compared with 53--91 within phases for models using recent measurements). None captured the magnitude, or in reactor~A the direction, of the step response. The training histories contained no example of each reactor's response to the new co-pollutant level. Within phases the reactors changed slowly and the last measurement was the best predictor. The error reduction of the last-residual hybrid relative to the mechanistic model (87 vs 276) is consistent with the value of recent outlet measurements; no ablation isolated the contribution of its mechanistic part. Persistence was competitive at the 5-day sampling interval, in line with the importance of recent observations in wastewater forecasting \citep{Wang2026}.
++
++The ranking was insensitive to the start day and horizon (Supplementary Table S1 and Fig.~S1). Among the models of the main analysis, persistence had the lowest MAE in all 12 settings (73--\SI{172}{\milli\gram\per\cubic\metre}); the mechanistic + last-residual hybrid ranked second but was clearly worse in every setting ($+9$ to $+28$), as was direct XGBoost ($+23$ to $+64$). The adaptive hybrid was never better ($+17$ to $+90$) and clearly worse in six settings; 15~days ahead its MAE reached 234--252, against 146--172 for persistence, as errors in the fitted activity dynamics accumulate. Inlet concentrations at the target day were treated as known, which favours the model-based forecasts.
+ 
+ Statistical forecasts provided a small additional gain (Supplementary Table S7). Exponential smoothing undercut persistence in all 12 settings by 1--\SI{4}{\milli\gram\per\cubic\metre} (less than 0.25 percentage points of RE), clearly in only two; it combines the observed history with exponentially decreasing weights. The direct AR(1) model was never clearly different from persistence but less accurate in every setting (81--\SI{266}{\milli\gram\per\cubic\metre}), and drift was clearly worse in 10 of 12 settings. All competitive forecasts thus rested on the most recent measurements.
+ 
+@@ -482,17 +483,16 @@
+ Persistence & 78 & 317 & 53 & -- \\
+ Hybrid: mechanistic + last residual & 87 & 382 & 56 & $+9$ [1, 18] \\
+ Hybrid: adaptive + last residual & 95 & 376 & 65 & $+17$ [0, 35] \\
+-Direct XGBoost (with lag) & 102 & 378 & 73 & $+24$ [5, 44] \\
++Direct XGBoost (with lag) & 101 & 370 & 73 & $+23$ [4, 43] \\
+ Hybrid: mechanistic + ridge residual & 118 & 427 & 86 & $+41$ [19, 60] \\
+ Direct ridge (with lag) & 120 & 400 & 91 & $+43$ [18, 66] \\
+-Hybrid: mechanistic + XGBoost residual & 128 & 465 & 93 & $+50$ [19, 77] \\
++Hybrid: mechanistic + XGBoost residual & 127 & 468 & 91 & $+49$ [18, 76] \\
+ Adaptive mechanistic & 190 & 399 & 168 & $+112$ [31, 205] \\
+ Mechanistic & 276 & 401 & 263 & $+198$ [103, 287] \\
+-\midrule
+-\multicolumn{5}{@{}l}{\textit{Statistical benchmarks}}\\
+-Exponential smoothing & 76 & -- & -- & $-1$ [$-5$, 2] \\
++\midrule\multicolumn{5}{@{}l}{\textit{Statistical benchmarks}} \\
++Exponential smoothing & 76 & -- & -- & $-1$ [-5, 2] \\
+ Drift & 84 & -- & -- & $+6$ [2, 11] \\
+-AR(1), direct & 93 & -- & -- & $+15$ [$-2$, 37] \\
++AR(1), direct & 93 & -- & -- & $+15$ [-2, 37] \\
+ \bottomrule
+ \end{tabular}
+ \end{table}
+@@ -537,7 +537,7 @@
+ 
+ In the simulated factorial design, random splitting caused no inflation when each condition was measured once (median ratio 0.9--1.0 for all models; Fig.~\ref{fig:sim}a). Inflation grew with replication: with three replicates, as in Dataset~B, the median ratio was 5.8 for SVR-RBF and 3.0 for random forest, and with five replicates 7.9 and 6.0. The deliberately misspecified physics model stayed at 1.0--1.3. The simulated SVR-RBF ratio at three replicates was of the same order as the observed condition-out ratio in Dataset~B (4.2). Here, replication coupled with condition-specific deviations allowed flexible models to recover information about the test condition from its training replicates.
+ 
+-In the simulated time series, inflation was smaller (median 1.35--1.73 for the tree ensembles) and rose only modestly with the autocorrelation of the noise, from 1.50 to 1.73 for random forest and from 1.36 to 1.53 for XGBoost between $\phi = 0$ and $0.95$; for the mechanistic model it was 1.16--1.20 (Fig.~\ref{fig:sim}b). Ratios above 1 at zero autocorrelation show that autocorrelation was not necessary for this contrast. Unexplained phase effects are a plausible contributor, but their share was not isolated by an ablation. The inflation observed in Dataset~A (1.8--3.2 for the ML models) exceeded the simulated values, but this comparison cannot identify which unmodelled processes explain the difference. These simulations illustrate how replication combined with condition-specific effects, and phase variation absent from the predictors, can make random-split error optimistic. They do not establish the magnitude of that bias in other biofilter datasets.
++In the simulated time series, inflation was smaller (median 1.36--1.73 for the tree ensembles) and rose only modestly with the autocorrelation of the noise, from 1.50 to 1.73 for random forest and from 1.36 to 1.53 for XGBoost between $\phi = 0$ and $0.95$; for the mechanistic model it was 1.16--1.20 (Fig.~\ref{fig:sim}b). Ratios above 1 at zero autocorrelation show that autocorrelation was not necessary for this contrast. Unexplained phase effects are a plausible contributor, but their share was not isolated by an ablation. The inflation observed in Dataset~A (1.8--3.2 for the ML models) exceeded the simulated values, but this comparison cannot identify which unmodelled processes explain the difference. These simulations illustrate how replication combined with condition-specific effects, and phase variation absent from the predictors, can make random-split error optimistic. They do not establish the magnitude of that bias in other biofilter datasets.
+ 
+ \begin{figure}[ht]
+ \centering
+@@ -552,7 +552,7 @@
+ \label{sec:res_C}
+ Dataset~C extends the comparison to another source study and two different siloxane targets. Adding operational predictors improved the mixed-time estimates for all four learned models, but did not eliminate the difference between mixed-time and temporal evaluation (Table~\ref{tab:resC}). With operational features, random forest and XGBoost were almost tied for L3 under day-grouped folds, whereas XGBoost had the lowest observed D4 MAE. Following the day-108 split, ridge had the lowest operational-feature MAE for both targets. Neither this ranking nor the numerical advantages over the training mean were subjected to an uncertainty analysis.
+ 
+-The operational-feature random-forest MAE rose from 4.79 to 13.80 points for L3 and from 6.80 to 16.75 for D4; the corresponding XGBoost values rose from 4.82 to 14.16 and from 6.68 to 18.26. Ratios were approximately 2.9 and 2.5 for the forest, and 2.9 and 2.7 for XGBoost. These are task contrasts, not isolated leakage estimates: the temporal test includes a different operating-period distribution and fewer training observations. In the day-108 temporal holdout, signed biases were negative for every displayed model. Operational ridge improved on the training mean by 2.43 points for L3 and 2.22 for D4, showing lower observed MAE for ridge while substantial temporal-holdout error remained.
++The operational-feature random-forest MAE rose from 4.79 to 13.80 points for L3 and from 6.80 to 16.75 for D4; the corresponding XGBoost values rose from 4.82 to 14.16 and from 6.70 to 18.28. Ratios were approximately 2.9 and 2.5 for the forest, and 2.9 and 2.7 for XGBoost. These are task contrasts, not isolated leakage estimates: the temporal test includes a different operating-period distribution and fewer training observations. In the day-108 temporal holdout, signed biases were negative for every displayed model. Operational ridge improved on the training mean by 2.43 points for L3 and 2.22 for D4, showing lower observed MAE for ridge while substantial temporal-holdout error remained. This advantage was specific to the day-108 test: at the day-124 cutoff, the training mean had lower MAE than every learned model for both targets (Supplementary Table S11). At day 94, the lowest operational-feature MAE was obtained by random forest for L3 and the training median for D4.
+ 
+ \begin{table}[htbp]
+ \centering
+@@ -571,13 +571,13 @@
+ L3 & Ridge & 7.62 & 13.73 & 6.72 & 12.03 \\
+ L3 & SVR-RBF & 6.36 & 15.27 & 5.15 & 15.04 \\
+ L3 & Random Forest & 6.15 & 13.75 & 4.79 & 13.80 \\
+-L3 & XGBoost & 6.14 & 14.21 & 4.82 & 14.16 \\
++L3 & XGBoost & 6.42 & 14.17 & 4.82 & 14.16 \\
+ D4 & Train mean & 9.61 & 17.16 & 9.61 & 17.16 \\
+ D4 & Train median & 9.60 & 19.21 & 9.60 & 19.21 \\
+ D4 & Ridge & 9.31 & 16.62 & 7.90 & 14.93 \\
+ D4 & SVR-RBF & 7.54 & 15.80 & 7.44 & 18.29 \\
+ D4 & Random Forest & 8.44 & 15.98 & 6.80 & 16.75 \\
+-D4 & XGBoost & 8.24 & 16.27 & 6.68 & 18.26 \\
++D4 & XGBoost & 8.25 & 16.26 & 6.70 & 18.28 \\
+ \bottomrule
+ \end{tabular}
+ \end{table}
+@@ -603,7 +603,7 @@
+ 
+ The simple mechanistic models were not consistently the most accurate, but their grouped-split errors changed less than those of the flexible regressors. A mechanistic core also provided a useful fallback for residual learning: the Gaussian-process correction improved condition-out prediction without improving the difficult EBRT extrapolation. A monotonicity constraint on a tree ensemble did not provide a comparable benefit. These results favour testing process-informed architectures against physical baselines, rather than assuming that adding a constraint guarantees transportability.
+ 
+-The siloxane extension reinforces the need to distinguish predictor richness from validation design. Operational covariates improved mixed-time estimates and ridge retained a modest numerical advantage over a constant baseline in the temporal holdout, while the tree rankings changed. Because the holdout also changes the distribution of operating conditions, its higher error is compatible with regime shift, training-set size effects and temporal dependence; this study does not separate their causal contributions.
++The siloxane extension reinforces the need to distinguish predictor richness from validation design. Operational covariates improved mixed-time estimates and ridge retained a modest numerical advantage over a constant baseline in the day-108 temporal holdout, while the tree rankings changed. Because the holdout also changes the distribution of operating conditions, its higher error is compatible with regime shift, training-set size effects and temporal dependence; this study does not separate their causal contributions.
+ 
+ The interval results show a related limitation. Calibration from randomly mixed observations substantially understated error for new conditions. Grouped calibration improved coverage but sometimes produced intervals too wide to guide decisions. Any model proposed for operational use therefore needs a validation and uncertainty assessment matched to that use, not simply a high random-split score.
+ 
+@@ -640,7 +640,7 @@
+ 
+ The core analysis covers two laboratory datasets: 72 samples from two reactors and 54 samples across 18 conditions in a third. The exploratory extension adds a siloxane study with two reactors; it is not an external-validation test of a core model trained on another facility. Neither the reactors nor the tested factor levels provide a basis for population-level inference about other facilities. Larger and full-scale datasets could yield different model rankings. The available measurements also restricted the mechanistic descriptions; temperature, pH and bed moisture, for example, were unavailable for Dataset~A. More detailed biofilm models might perform differently with richer measurements.
+ 
+-Several comparisons remain uncertain. There were only eight reactor--phase blocks and three levels per factor, making the block-bootstrap intervals and interval-coverage estimates approximate. Reactor and co-pollutant were confounded in the transfer test, and the level-out tests probed extrapolation only at the tested design boundaries. The simulations represent plausible dependence patterns rather than the full range of biofilter dynamics. Hyperparameter searches were deliberately limited, and the constrained and physics-informed models were tested only for Dataset~B. For Dataset~C, stage, time and loading changes are confounded; the day-grouped comparator still mixes operating periods, and the small inner search uses temporal rather than outer-task-matched folds. The main numerical comparison uses the fully displayed mixed-time and day-108 summaries; the truncated output for other cutoffs limits assessment of cutoff sensitivity. No extension-wide bootstrap or multiplicity analysis was performed. We also did not fit exogenous ARIMA or state-space forecasts; with 36 observations per reactor, their estimation would have been fragile.
++Several comparisons remain uncertain. There were only eight reactor--phase blocks and three levels per factor, making the block-bootstrap intervals and interval-coverage estimates approximate. Reactor and co-pollutant were confounded in the transfer test, and the level-out tests probed extrapolation only at the tested design boundaries. The simulations represent plausible dependence patterns rather than the full range of biofilter dynamics. Hyperparameter searches were deliberately limited, and the constrained and physics-informed models were tested only for Dataset~B. For Dataset~C, stage, time and loading changes are confounded; the day-grouped comparator still mixes operating periods, and the small inner search uses temporal rather than outer-task-matched folds. The complete temporal-cutoff results show that rankings depend on the cutoff, while the stage, time and loading changes remain confounded. No extension-wide bootstrap or multiplicity analysis was performed. We also did not fit exogenous ARIMA or state-space forecasts; with 36 observations per reactor, their estimation would have been fragile.
+ 
+ % =====================================================================
+ \section{Conclusions}
+@@ -648,7 +648,7 @@
+ 
+ For prediction of withheld phases, factor levels or reactors, random-split errors gave an overly favourable picture of flexible learners on these datasets. When operating phases, factor levels or reactors were withheld, simple mechanistic models and naive benchmarks were much more competitive. The hybrid with a Gaussian-process residual correction improved condition-out prediction of H$_2$S removal but did not solve extrapolation in residence time. For forward toluene forecasts, recent observations contained most of the useful predictive information; randomly calibrated prediction intervals also understated the uncertainty of genuinely withheld conditions.
+ 
+-The siloxane extension showed that additional operational predictors can improve within-record estimates without preserving the same model ranking under a temporal holdout.
++The siloxane extension showed that additional operational predictors can improve within-record estimates without preserving the same model ranking under temporal holdouts. The preferred model depended on the temporal cutoff; the training mean was best for both targets at day 124.
+ 
+ The main lesson is methodological rather than algorithmic: a useful performance claim must name the prediction task and respect the dependence structure in both evaluation and uncertainty calibration. Further work with independent reactors, longer records and full-scale biofilters is needed to determine how widely these findings apply.
+ 

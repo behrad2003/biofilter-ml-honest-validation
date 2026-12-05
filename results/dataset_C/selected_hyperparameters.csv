@@ -1,0 +1,409 @@
+pollutant,feature_set,scheme,model,params,status
+L3,minimal,mixed_day_fold1,Train mean,{},baseline
+L3,minimal,mixed_day_fold1,Train median,{},baseline
+L3,minimal,mixed_day_fold1,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+L3,minimal,mixed_day_fold1,SVR-RBF,"{""model__C"": 3.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,minimal,mixed_day_fold1,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,minimal,mixed_day_fold1,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,minimal,mixed_day_fold2,Train mean,{},baseline
+L3,minimal,mixed_day_fold2,Train median,{},baseline
+L3,minimal,mixed_day_fold2,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+L3,minimal,mixed_day_fold2,SVR-RBF,"{""model__C"": 3.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,minimal,mixed_day_fold2,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,minimal,mixed_day_fold2,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,minimal,mixed_day_fold3,Train mean,{},baseline
+L3,minimal,mixed_day_fold3,Train median,{},baseline
+L3,minimal,mixed_day_fold3,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+L3,minimal,mixed_day_fold3,SVR-RBF,"{""model__C"": 3.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,minimal,mixed_day_fold3,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,minimal,mixed_day_fold3,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,minimal,mixed_day_fold4,Train mean,{},baseline
+L3,minimal,mixed_day_fold4,Train median,{},baseline
+L3,minimal,mixed_day_fold4,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+L3,minimal,mixed_day_fold4,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,minimal,mixed_day_fold4,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,minimal,mixed_day_fold4,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,minimal,mixed_day_fold5,Train mean,{},baseline
+L3,minimal,mixed_day_fold5,Train median,{},baseline
+L3,minimal,mixed_day_fold5,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+L3,minimal,mixed_day_fold5,SVR-RBF,"{""model__C"": 3.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,minimal,mixed_day_fold5,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,minimal,mixed_day_fold5,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,minimal,forward_day94,Train mean,{},baseline
+L3,minimal,forward_day94,Train median,{},baseline
+L3,minimal,forward_day94,Ridge,{},default_insufficient_inner_folds
+L3,minimal,forward_day94,SVR-RBF,{},default_insufficient_inner_folds
+L3,minimal,forward_day94,Random Forest,{},default_insufficient_inner_folds
+L3,minimal,forward_day94,XGBoost,{},default_insufficient_inner_folds
+L3,minimal,forward_day108,Train mean,{},baseline
+L3,minimal,forward_day108,Train median,{},baseline
+L3,minimal,forward_day108,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+L3,minimal,forward_day108,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,minimal,forward_day108,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+L3,minimal,forward_day108,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,minimal,forward_day124,Train mean,{},baseline
+L3,minimal,forward_day124,Train median,{},baseline
+L3,minimal,forward_day124,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+L3,minimal,forward_day124,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,minimal,forward_day124,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,minimal,forward_day124,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,minimal,held_stage_I,Train mean,{},baseline
+L3,minimal,held_stage_I,Train median,{},baseline
+L3,minimal,held_stage_I,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+L3,minimal,held_stage_I,SVR-RBF,"{""model__C"": 3.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,minimal,held_stage_I,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+L3,minimal,held_stage_I,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,minimal,held_stage_II,Train mean,{},baseline
+L3,minimal,held_stage_II,Train median,{},baseline
+L3,minimal,held_stage_II,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+L3,minimal,held_stage_II,SVR-RBF,"{""model__C"": 0.3, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,minimal,held_stage_II,Random Forest,"{""model__min_samples_leaf"": 10}",inner_forward_tuned
+L3,minimal,held_stage_II,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,minimal,held_stage_III,Train mean,{},baseline
+L3,minimal,held_stage_III,Train median,{},baseline
+L3,minimal,held_stage_III,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+L3,minimal,held_stage_III,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,minimal,held_stage_III,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+L3,minimal,held_stage_III,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,minimal,held_stage_IV,Train mean,{},baseline
+L3,minimal,held_stage_IV,Train median,{},baseline
+L3,minimal,held_stage_IV,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+L3,minimal,held_stage_IV,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,minimal,held_stage_IV,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+L3,minimal,held_stage_IV,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,minimal,held_stage_V,Train mean,{},baseline
+L3,minimal,held_stage_V,Train median,{},baseline
+L3,minimal,held_stage_V,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+L3,minimal,held_stage_V,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,minimal,held_stage_V,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+L3,minimal,held_stage_V,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,minimal,held_stage_VII,Train mean,{},baseline
+L3,minimal,held_stage_VII,Train median,{},baseline
+L3,minimal,held_stage_VII,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+L3,minimal,held_stage_VII,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,minimal,held_stage_VII,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,minimal,held_stage_VII,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,minimal,held_stage_VIII,Train mean,{},baseline
+L3,minimal,held_stage_VIII,Train median,{},baseline
+L3,minimal,held_stage_VIII,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+L3,minimal,held_stage_VIII,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,minimal,held_stage_VIII,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,minimal,held_stage_VIII,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,minimal,held_reactor_PER,Train mean,{},baseline
+L3,minimal,held_reactor_PER,Train median,{},baseline
+L3,minimal,held_reactor_PER,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+L3,minimal,held_reactor_PER,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,minimal,held_reactor_PER,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,minimal,held_reactor_PER,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,minimal,held_reactor_WC,Train mean,{},baseline
+L3,minimal,held_reactor_WC,Train median,{},baseline
+L3,minimal,held_reactor_WC,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+L3,minimal,held_reactor_WC,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,minimal,held_reactor_WC,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,minimal,held_reactor_WC,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,operational,mixed_day_fold1,Train mean,{},baseline
+L3,operational,mixed_day_fold1,Train median,{},baseline
+L3,operational,mixed_day_fold1,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+L3,operational,mixed_day_fold1,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,operational,mixed_day_fold1,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+L3,operational,mixed_day_fold1,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,operational,mixed_day_fold2,Train mean,{},baseline
+L3,operational,mixed_day_fold2,Train median,{},baseline
+L3,operational,mixed_day_fold2,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+L3,operational,mixed_day_fold2,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,operational,mixed_day_fold2,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+L3,operational,mixed_day_fold2,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,operational,mixed_day_fold3,Train mean,{},baseline
+L3,operational,mixed_day_fold3,Train median,{},baseline
+L3,operational,mixed_day_fold3,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+L3,operational,mixed_day_fold3,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,operational,mixed_day_fold3,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+L3,operational,mixed_day_fold3,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,operational,mixed_day_fold4,Train mean,{},baseline
+L3,operational,mixed_day_fold4,Train median,{},baseline
+L3,operational,mixed_day_fold4,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+L3,operational,mixed_day_fold4,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,operational,mixed_day_fold4,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,operational,mixed_day_fold4,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,operational,mixed_day_fold5,Train mean,{},baseline
+L3,operational,mixed_day_fold5,Train median,{},baseline
+L3,operational,mixed_day_fold5,Ridge,"{""model__alpha"": 1.0}",inner_forward_tuned
+L3,operational,mixed_day_fold5,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,operational,mixed_day_fold5,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,operational,mixed_day_fold5,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,operational,forward_day94,Train mean,{},baseline
+L3,operational,forward_day94,Train median,{},baseline
+L3,operational,forward_day94,Ridge,{},default_insufficient_inner_folds
+L3,operational,forward_day94,SVR-RBF,{},default_insufficient_inner_folds
+L3,operational,forward_day94,Random Forest,{},default_insufficient_inner_folds
+L3,operational,forward_day94,XGBoost,{},default_insufficient_inner_folds
+L3,operational,forward_day108,Train mean,{},baseline
+L3,operational,forward_day108,Train median,{},baseline
+L3,operational,forward_day108,Ridge,"{""model__alpha"": 1.0}",inner_forward_tuned
+L3,operational,forward_day108,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,operational,forward_day108,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,operational,forward_day108,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,operational,forward_day124,Train mean,{},baseline
+L3,operational,forward_day124,Train median,{},baseline
+L3,operational,forward_day124,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+L3,operational,forward_day124,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,operational,forward_day124,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,operational,forward_day124,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,operational,held_stage_I,Train mean,{},baseline
+L3,operational,held_stage_I,Train median,{},baseline
+L3,operational,held_stage_I,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+L3,operational,held_stage_I,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,operational,held_stage_I,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,operational,held_stage_I,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,operational,held_stage_II,Train mean,{},baseline
+L3,operational,held_stage_II,Train median,{},baseline
+L3,operational,held_stage_II,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+L3,operational,held_stage_II,SVR-RBF,"{""model__C"": 0.3, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,operational,held_stage_II,Random Forest,"{""model__min_samples_leaf"": 10}",inner_forward_tuned
+L3,operational,held_stage_II,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,operational,held_stage_III,Train mean,{},baseline
+L3,operational,held_stage_III,Train median,{},baseline
+L3,operational,held_stage_III,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+L3,operational,held_stage_III,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,operational,held_stage_III,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,operational,held_stage_III,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,operational,held_stage_IV,Train mean,{},baseline
+L3,operational,held_stage_IV,Train median,{},baseline
+L3,operational,held_stage_IV,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+L3,operational,held_stage_IV,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,operational,held_stage_IV,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,operational,held_stage_IV,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+L3,operational,held_stage_V,Train mean,{},baseline
+L3,operational,held_stage_V,Train median,{},baseline
+L3,operational,held_stage_V,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+L3,operational,held_stage_V,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,operational,held_stage_V,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,operational,held_stage_V,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,operational,held_stage_VII,Train mean,{},baseline
+L3,operational,held_stage_VII,Train median,{},baseline
+L3,operational,held_stage_VII,Ridge,"{""model__alpha"": 1.0}",inner_forward_tuned
+L3,operational,held_stage_VII,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,operational,held_stage_VII,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,operational,held_stage_VII,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,operational,held_stage_VIII,Train mean,{},baseline
+L3,operational,held_stage_VIII,Train median,{},baseline
+L3,operational,held_stage_VIII,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+L3,operational,held_stage_VIII,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,operational,held_stage_VIII,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,operational,held_stage_VIII,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,operational,held_reactor_PER,Train mean,{},baseline
+L3,operational,held_reactor_PER,Train median,{},baseline
+L3,operational,held_reactor_PER,Ridge,"{""model__alpha"": 1.0}",inner_forward_tuned
+L3,operational,held_reactor_PER,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+L3,operational,held_reactor_PER,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,operational,held_reactor_PER,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 1}",inner_forward_tuned
+L3,operational,held_reactor_WC,Train mean,{},baseline
+L3,operational,held_reactor_WC,Train median,{},baseline
+L3,operational,held_reactor_WC,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+L3,operational,held_reactor_WC,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+L3,operational,held_reactor_WC,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+L3,operational,held_reactor_WC,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,minimal,mixed_day_fold1,Train mean,{},baseline
+D4,minimal,mixed_day_fold1,Train median,{},baseline
+D4,minimal,mixed_day_fold1,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,mixed_day_fold1,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,minimal,mixed_day_fold1,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+D4,minimal,mixed_day_fold1,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,minimal,mixed_day_fold2,Train mean,{},baseline
+D4,minimal,mixed_day_fold2,Train median,{},baseline
+D4,minimal,mixed_day_fold2,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,mixed_day_fold2,SVR-RBF,"{""model__C"": 3.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,minimal,mixed_day_fold2,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+D4,minimal,mixed_day_fold2,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,minimal,mixed_day_fold3,Train mean,{},baseline
+D4,minimal,mixed_day_fold3,Train median,{},baseline
+D4,minimal,mixed_day_fold3,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,mixed_day_fold3,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,minimal,mixed_day_fold3,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+D4,minimal,mixed_day_fold3,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,minimal,mixed_day_fold4,Train mean,{},baseline
+D4,minimal,mixed_day_fold4,Train median,{},baseline
+D4,minimal,mixed_day_fold4,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,mixed_day_fold4,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,minimal,mixed_day_fold4,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+D4,minimal,mixed_day_fold4,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,minimal,mixed_day_fold5,Train mean,{},baseline
+D4,minimal,mixed_day_fold5,Train median,{},baseline
+D4,minimal,mixed_day_fold5,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,mixed_day_fold5,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,minimal,mixed_day_fold5,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+D4,minimal,mixed_day_fold5,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,minimal,forward_day94,Train mean,{},baseline
+D4,minimal,forward_day94,Train median,{},baseline
+D4,minimal,forward_day94,Ridge,{},default_insufficient_inner_folds
+D4,minimal,forward_day94,SVR-RBF,{},default_insufficient_inner_folds
+D4,minimal,forward_day94,Random Forest,{},default_insufficient_inner_folds
+D4,minimal,forward_day94,XGBoost,{},default_insufficient_inner_folds
+D4,minimal,forward_day108,Train mean,{},baseline
+D4,minimal,forward_day108,Train median,{},baseline
+D4,minimal,forward_day108,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+D4,minimal,forward_day108,SVR-RBF,"{""model__C"": 3.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,minimal,forward_day108,Random Forest,"{""model__min_samples_leaf"": 10}",inner_forward_tuned
+D4,minimal,forward_day108,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,minimal,forward_day124,Train mean,{},baseline
+D4,minimal,forward_day124,Train median,{},baseline
+D4,minimal,forward_day124,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,forward_day124,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,minimal,forward_day124,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,minimal,forward_day124,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,minimal,held_stage_I,Train mean,{},baseline
+D4,minimal,held_stage_I,Train median,{},baseline
+D4,minimal,held_stage_I,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,held_stage_I,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,minimal,held_stage_I,Random Forest,"{""model__min_samples_leaf"": 10}",inner_forward_tuned
+D4,minimal,held_stage_I,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,minimal,held_stage_II,Train mean,{},baseline
+D4,minimal,held_stage_II,Train median,{},baseline
+D4,minimal,held_stage_II,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+D4,minimal,held_stage_II,SVR-RBF,"{""model__C"": 0.3, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,minimal,held_stage_II,Random Forest,"{""model__min_samples_leaf"": 10}",inner_forward_tuned
+D4,minimal,held_stage_II,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,minimal,held_stage_III,Train mean,{},baseline
+D4,minimal,held_stage_III,Train median,{},baseline
+D4,minimal,held_stage_III,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,held_stage_III,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,minimal,held_stage_III,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,minimal,held_stage_III,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,minimal,held_stage_IV,Train mean,{},baseline
+D4,minimal,held_stage_IV,Train median,{},baseline
+D4,minimal,held_stage_IV,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,held_stage_IV,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,minimal,held_stage_IV,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,minimal,held_stage_IV,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,minimal,held_stage_V,Train mean,{},baseline
+D4,minimal,held_stage_V,Train median,{},baseline
+D4,minimal,held_stage_V,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,held_stage_V,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,minimal,held_stage_V,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,minimal,held_stage_V,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,minimal,held_stage_VII,Train mean,{},baseline
+D4,minimal,held_stage_VII,Train median,{},baseline
+D4,minimal,held_stage_VII,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,held_stage_VII,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,minimal,held_stage_VII,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,minimal,held_stage_VII,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,minimal,held_stage_VIII,Train mean,{},baseline
+D4,minimal,held_stage_VIII,Train median,{},baseline
+D4,minimal,held_stage_VIII,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,held_stage_VIII,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,minimal,held_stage_VIII,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,minimal,held_stage_VIII,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,minimal,held_reactor_PER,Train mean,{},baseline
+D4,minimal,held_reactor_PER,Train median,{},baseline
+D4,minimal,held_reactor_PER,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,held_reactor_PER,SVR-RBF,"{""model__C"": 3.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,minimal,held_reactor_PER,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+D4,minimal,held_reactor_PER,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,minimal,held_reactor_WC,Train mean,{},baseline
+D4,minimal,held_reactor_WC,Train median,{},baseline
+D4,minimal,held_reactor_WC,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,minimal,held_reactor_WC,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,minimal,held_reactor_WC,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,minimal,held_reactor_WC,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,operational,mixed_day_fold1,Train mean,{},baseline
+D4,operational,mixed_day_fold1,Train median,{},baseline
+D4,operational,mixed_day_fold1,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+D4,operational,mixed_day_fold1,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,operational,mixed_day_fold1,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+D4,operational,mixed_day_fold1,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,operational,mixed_day_fold2,Train mean,{},baseline
+D4,operational,mixed_day_fold2,Train median,{},baseline
+D4,operational,mixed_day_fold2,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+D4,operational,mixed_day_fold2,SVR-RBF,"{""model__C"": 3.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,operational,mixed_day_fold2,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+D4,operational,mixed_day_fold2,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,operational,mixed_day_fold3,Train mean,{},baseline
+D4,operational,mixed_day_fold3,Train median,{},baseline
+D4,operational,mixed_day_fold3,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+D4,operational,mixed_day_fold3,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,operational,mixed_day_fold3,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+D4,operational,mixed_day_fold3,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,operational,mixed_day_fold4,Train mean,{},baseline
+D4,operational,mixed_day_fold4,Train median,{},baseline
+D4,operational,mixed_day_fold4,Ridge,"{""model__alpha"": 1.0}",inner_forward_tuned
+D4,operational,mixed_day_fold4,SVR-RBF,"{""model__C"": 3.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,operational,mixed_day_fold4,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,operational,mixed_day_fold4,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,operational,mixed_day_fold5,Train mean,{},baseline
+D4,operational,mixed_day_fold5,Train median,{},baseline
+D4,operational,mixed_day_fold5,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+D4,operational,mixed_day_fold5,SVR-RBF,"{""model__C"": 3.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,operational,mixed_day_fold5,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+D4,operational,mixed_day_fold5,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,operational,forward_day94,Train mean,{},baseline
+D4,operational,forward_day94,Train median,{},baseline
+D4,operational,forward_day94,Ridge,{},default_insufficient_inner_folds
+D4,operational,forward_day94,SVR-RBF,{},default_insufficient_inner_folds
+D4,operational,forward_day94,Random Forest,{},default_insufficient_inner_folds
+D4,operational,forward_day94,XGBoost,{},default_insufficient_inner_folds
+D4,operational,forward_day108,Train mean,{},baseline
+D4,operational,forward_day108,Train median,{},baseline
+D4,operational,forward_day108,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+D4,operational,forward_day108,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,operational,forward_day108,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,operational,forward_day108,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,operational,forward_day124,Train mean,{},baseline
+D4,operational,forward_day124,Train median,{},baseline
+D4,operational,forward_day124,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,operational,forward_day124,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,operational,forward_day124,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,operational,forward_day124,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,operational,held_stage_I,Train mean,{},baseline
+D4,operational,held_stage_I,Train median,{},baseline
+D4,operational,held_stage_I,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+D4,operational,held_stage_I,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,operational,held_stage_I,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,operational,held_stage_I,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,operational,held_stage_II,Train mean,{},baseline
+D4,operational,held_stage_II,Train median,{},baseline
+D4,operational,held_stage_II,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+D4,operational,held_stage_II,SVR-RBF,"{""model__C"": 0.3, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,operational,held_stage_II,Random Forest,"{""model__min_samples_leaf"": 5}",inner_forward_tuned
+D4,operational,held_stage_II,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,operational,held_stage_III,Train mean,{},baseline
+D4,operational,held_stage_III,Train median,{},baseline
+D4,operational,held_stage_III,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+D4,operational,held_stage_III,SVR-RBF,"{""model__C"": 3.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,operational,held_stage_III,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,operational,held_stage_III,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,operational,held_stage_IV,Train mean,{},baseline
+D4,operational,held_stage_IV,Train median,{},baseline
+D4,operational,held_stage_IV,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+D4,operational,held_stage_IV,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,operational,held_stage_IV,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,operational,held_stage_IV,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,operational,held_stage_V,Train mean,{},baseline
+D4,operational,held_stage_V,Train median,{},baseline
+D4,operational,held_stage_V,Ridge,"{""model__alpha"": 100.0}",inner_forward_tuned
+D4,operational,held_stage_V,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,operational,held_stage_V,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,operational,held_stage_V,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,operational,held_stage_VII,Train mean,{},baseline
+D4,operational,held_stage_VII,Train median,{},baseline
+D4,operational,held_stage_VII,Ridge,"{""model__alpha"": 0.1}",inner_forward_tuned
+D4,operational,held_stage_VII,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,operational,held_stage_VII,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,operational,held_stage_VII,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,operational,held_stage_VIII,Train mean,{},baseline
+D4,operational,held_stage_VIII,Train median,{},baseline
+D4,operational,held_stage_VIII,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+D4,operational,held_stage_VIII,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,operational,held_stage_VIII,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,operational,held_stage_VIII,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 1}",inner_forward_tuned
+D4,operational,held_reactor_PER,Train mean,{},baseline
+D4,operational,held_reactor_PER,Train median,{},baseline
+D4,operational,held_reactor_PER,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+D4,operational,held_reactor_PER,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.2}",inner_forward_tuned
+D4,operational,held_reactor_PER,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,operational,held_reactor_PER,XGBoost,"{""model__max_depth"": 1, ""model__min_child_weight"": 3}",inner_forward_tuned
+D4,operational,held_reactor_WC,Train mean,{},baseline
+D4,operational,held_reactor_WC,Train median,{},baseline
+D4,operational,held_reactor_WC,Ridge,"{""model__alpha"": 10.0}",inner_forward_tuned
+D4,operational,held_reactor_WC,SVR-RBF,"{""model__C"": 30.0, ""model__epsilon"": 0.05}",inner_forward_tuned
+D4,operational,held_reactor_WC,Random Forest,"{""model__min_samples_leaf"": 2}",inner_forward_tuned
+D4,operational,held_reactor_WC,XGBoost,"{""model__max_depth"": 2, ""model__min_child_weight"": 1}",inner_forward_tuned

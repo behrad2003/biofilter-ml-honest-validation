@@ -1,0 +1,514 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs,graphicx,siunitx,amsmath,adjustbox}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\newcommand{\safefig}[1]{\IfFileExists{#1.pdf}{\includegraphics[width=\linewidth]{#1}}{\IfFileExists{#1.png}{\includegraphics[width=\linewidth]{#1}}{\fbox{\parbox{0.9\linewidth}{\centering\small Missing figure file: \texttt{\detokenize{#1}} (.pdf or .png)}}}}}
+
+\title{Supplementary material for\\[4pt]
+\large How reliable are machine-learning models of biofilters? Task-matched validation, naive baselines and physics-based alternatives for VOC and H$_2$S biofiltration}
+\author{Alireza Rezaee, Behrad Mashadi Zamani Jalayer,\\Arshia Borazjani and Alireza Shamsi Saeedabad}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{S1. Sensitivity of the forecasting results to start day and horizon}
+
+Forecasts for Dataset~A were repeated for first target days of 40--100 and horizons of 5, 10 and 15 days. For a target day $d_0$ and horizon $h$, the forecast origin was $d_0 - h$, and only samples up to the origin were used to fit every model. The same target days were used for all models within a setting. Settings for which the lagged ML models would have had fewer than two training pairs per reactor were omitted. Inlet concentrations at the target day were treated as known in all settings. Differences from persistence were summarised with the descriptive block bootstrap over (reactor, phase) blocks described in the main text.
+
+$n$ denotes forecasts per model. An asterisk indicates that the 95\,\% bootstrap interval for the MAE difference from persistence excludes zero. None of the models in Table~\ref{tab:S1} had a clear advantage over persistence.
+
+\begin{table}[ht]
+\centering
+\caption{Dataset~A: forecast MAE (\si{\milli\gram\per\cubic\metre}) by first target day and horizon; $^{*}$ denotes a bootstrap interval above zero.}
+\label{tab:S1}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+Start day & Horizon (d) & $n$ & Persistence & Mechanistic & Mech.\ + last res. & Adapt.\ + last res. & Direct ridge & Direct XGBoost \\
+\midrule
+40 & 5 & 64 & 78 & 276$^{*}$ & 87$^{*}$ & 95 & 120$^{*}$ & 101$^{*}$ \\
+50 & 5 & 60 & 81 & 288$^{*}$ & 92$^{*}$ & 100$^{*}$ & 127$^{*}$ & 106$^{*}$ \\
+50 & 10 & 60 & 118 & 306$^{*}$ & 132$^{*}$ & 164 & 185$^{*}$ & 178$^{*}$ \\
+60 & 5 & 56 & 85 & 301$^{*}$ & 97$^{*}$ & 106$^{*}$ & 135$^{*}$ & 111$^{*}$ \\
+60 & 10 & 56 & 123 & 319$^{*}$ & 138$^{*}$ & 173 & 196$^{*}$ & 187$^{*}$ \\
+60 & 15 & 56 & 172 & 345$^{*}$ & 193$^{*}$ & 247$^{*}$ & 280$^{*}$ & 206$^{*}$ \\
+80 & 5 & 48 & 73 & 313$^{*}$ & 86$^{*}$ & 95$^{*}$ & 127$^{*}$ & 104$^{*}$ \\
+80 & 10 & 48 & 109 & 328$^{*}$ & 126$^{*}$ & 162 & 192$^{*}$ & 153$^{*}$ \\
+80 & 15 & 48 & 146 & 346$^{*}$ & 171$^{*}$ & 234$^{*}$ & 272$^{*}$ & 186$^{*}$ \\
+100 & 5 & 40 & 77 & 341$^{*}$ & 91$^{*}$ & 100 & 139$^{*}$ & 113$^{*}$ \\
+100 & 10 & 40 & 118 & 359$^{*}$ & 136$^{*}$ & 175 & 216$^{*}$ & 170$^{*}$ \\
+100 & 15 & 40 & 162 & 377$^{*}$ & 190$^{*}$ & 252$^{*}$ & 310$^{*}$ & 207$^{*}$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\safefig{FigS1_forecast_sensitivity}
+\caption{Forecast MAE versus horizon for forecasts starting at day 60 (left) and day 100 (right). Persistence gives the lowest error among the plotted models.}
+\label{fig:S1}
+\end{figure}
+
+\clearpage
+\section*{S2. Hyperparameter grids used for nested tuning}
+
+\begin{table}[ht]
+\centering
+\caption{Search grids for nested hyperparameter tuning (main text, Methods). Inner folds and grouping are specified in the main text; scoring used MAE for A and RMSE for B.}
+\label{tab:S2}
+\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lll@{}}
+\toprule
+Dataset & Model & Grid \\
+\midrule
+A & Ridge & $\alpha \in \{0.01, 0.1, 1, 10, 100, 1000\}$ \\
+A & SVR-RBF & $C \in \{0.3, 1, 3, 10, 30, 100\}$; $\varepsilon \in \{0.01, 0.05, 0.2\}$; $\gamma \in \{\text{scale}, 0.03, 0.1, 0.3, 1\}$ \\
+A & Random forest & 200 trees; min.\ leaf $\in \{1, 3, 5, 10\}$; feature fraction $\in \{1, 0.6, 0.3\}$ \\
+A & XGBoost & depth $\in \{1,2,3,4\}$; learning rate $\in \{0.03, 0.1\}$; trees $\in \{100, 300\}$; min.\ child weight $\in \{1, 3\}$ \\
+B & Polynomial regression & degree $\in \{1, 2, 3\}$ \\
+B & SVR-RBF & $C \in \{1, 10, 100, 1000\}$; $\varepsilon \in \{0.01, 0.05, 0.2\}$; $\gamma \in \{\text{scale}, 0.1, 0.3, 1, 3\}$ \\
+B & SVR-poly & $C \in \{0.1, 1, 10, 100\}$; $\varepsilon \in \{0.01, 0.05, 0.2\}$; degree $\in \{2, 3\}$; offset $\in \{0, 1\}$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\clearpage
+\section*{S3. Data provenance and processing}
+
+\begin{table}[ht]
+\centering
+\caption{Provenance, structure and processing of the two datasets.}
+\label{tab:S3}
+\footnotesize
+\begin{tabular}{@{}p{0.2\linewidth}p{0.37\linewidth}p{0.37\linewidth}@{}}
+\toprule
+ & Dataset A & Dataset B \\
+\midrule
+Source & Xue et al. (2024), PLOS ONE 19: e0302487, Supporting Information S1 (raw data, .xlsx) & Zarei et al. (2025), PLOS ONE 20: e0339352; data file \texttt{DataSet.xlsx}, Figshare, doi:10.6084/m9.figshare.30266404 \\
+File structure used & Sheet ``Fig.2'' (reactor A, toluene + ethyl acetate) and sheet ``Fig.3'' (reactor B, toluene + n-hexane); sheet ``Fig.~S1'' (abiotic control) not used & One sheet; columns MC, EBRT, H2S\_IN, RE \\
+System & Two parallel biotrickling filters, EBRT 30\,s & PVC column (6\,cm $\times$ 70\,cm) packed with grape-wood biochar, biogas feed \\
+Variables and units & Day; toluene and co-pollutant inlet and outlet concentration (mg\,m$^{-3}$); RE (\%) & Bed moisture (\%, wet basis); EBRT (s); inlet H$_2$S (ppmv); RE (\%) \\
+Structure & 2 reactors $\times$ 4 phases $\times$ 9 sampling days (every 5\,d, days 20--195); 72 rows & 3 MC $\times$ 3 EBRT $\times$ 2 inlet levels = 18 conditions, each in triplicate; 54 rows (source methods also state 81 runs) \\
+Reactors and resampling groups & 2 reactors; 8 (reactor, phase) blocks & 18 conditions; 3 levels per factor \\
+Processing & Transcribed to a long table; RE computed from concentrations where needed; source-to-CSV transcription is not reproduced in the supplied notebook; ethyl acetate outlet of 0 in reactor A, phase II retained as recorded (detection limit not established); no rows removed & Leading space removed from one column name; no rows removed; no transformation \\
+Missing values & Missing/non-numeric co-pollutant inlet values are replaced by zero in the notebook & No missing-value imputation is specified \\
+Licence & CC BY 4.0 (PLOS) & As stated on the Figshare record \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S4. Fitted mechanistic parameters}
+
+\renewcommand{\thetable}{S4a}
+\begin{table}[ht]
+\centering
+\caption{Parameters of the Dataset~A inhibition model (Eq.~1 of the main text) fitted to all data and within each leave-one-phase-out fold (for the reactor being predicted). $k_0$ is stable, whereas $K_i$ varies substantially across folds.}
+\label{tab:S4}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Fit & $k_0$ (s$^{-1}$) & $K_i$ (mg\,m$^{-3}$) \\
+\midrule
+All data, reactor A & 0.0525 & 6755 \\
+All data, reactor B & 0.0514 & 4026 \\
+\midrule
+Fold without A-I & 0.0514 & 7262 \\
+Fold without A-II & 0.0525 & 1768 \\
+Fold without A-III & 0.0525 & 21577 \\
+Fold without A-IV & 0.0525 & 17293 \\
+Fold without B-I & 0.0525 & 3709 \\
+Fold without B-II & 0.0514 & 7703 \\
+Fold without B-III & 0.0514 & 3298 \\
+Fold without B-IV & 0.0514 & 1933 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\renewcommand{\thetable}{S4b}
+\begin{table}[ht]
+\centering
+\caption{Parameters of the adaptive model (Eqs.~2--4 of the main text) fitted to all data of each reactor (descriptive fit). Bounds: $T \in [1, 300]$\,d; for reactor B, $T$ reached its upper bound and is not identified.}
+\label{tab:S4b}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Reactor & $k_0$ (s$^{-1}$) & $e$ & $u$ & $b$ & $T$ (d) & $X_0$ & MAE static & MAE adaptive \\
+\midrule
+A & 0.0761 & 1.91 & 0.57 & $-0.54$ & 17.4 & 0.38 & 255 & 221 \\
+B & 0.1677 & 0.29 & 2.26 & 0.75 & 300.0 & 0.25 & 177 & 103 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\renewcommand{\thetable}{S4c}
+\begin{table}[ht]
+\centering
+\caption{Parameters of the Dataset~B first-order model (Eq.~5 of the main text), fitted to all data and with one factor level withheld. $k = \exp(a + b\,m)\,(C_{\mathrm{in}}/180)^e$ with $m = (\mathrm{MC} - 60)/30$.}
+\label{tab:S4c}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Fit & $a$ & $b$ & $e$ \\
+\midrule
+All data & $-2.561$ & $-0.385$ & 0.233 \\
+\midrule
+Without MC = 30\,\% & $-2.544$ & $-0.419$ & 0.200 \\
+Without MC = 70\,\% & $-2.580$ & $-0.381$ & 0.207 \\
+Without MC = 90\,\% & $-2.522$ & $-0.362$ & 0.326 \\
+Without EBRT = 20\,s & $-2.839$ & $-0.073$ & 0.298 \\
+Without EBRT = 40\,s & $-2.536$ & $-0.431$ & 0.211 \\
+Without EBRT = 60\,s & $-2.547$ & $-0.384$ & 0.203 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\setcounter{table}{4}
+\renewcommand{\thetable}{S\arabic{table}}
+\section*{S5. Variability of the random-split results}
+Ratios use the mean random-split error; bracketed ranges use individual seeds or repetitions.
+
+\begin{table}[ht]
+\centering
+\caption{Dataset~A: random-split MAE (mg\,m$^{-3}$) across five seeds and grouped-to-random error ratios.}
+\label{tab:S5}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrcc@{}}
+\toprule
+ & \multicolumn{4}{c}{Random-split MAE over seeds} & \multicolumn{2}{c}{Inflation ratio: mean [range]} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Model & Mean & SD & Min & Max & Phase-out & Cross-reactor \\
+\midrule
+Training mean & 233 & 4.5 & 229 & 240 & 1.1 [1.1, 1.1] & 1.0 [0.9, 1.0] \\
+Mechanistic & 225 & 4.3 & 221 & 232 & 1.3 [1.3, 1.4] & 0.9 [0.8, 0.9] \\
+Ridge & 215 & 8.1 & 206 & 227 & 1.8 [1.7, 1.8] & 1.8 [1.7, 1.9] \\
+SVR-RBF & 123 & 11.7 & 104 & 134 & 3.0 [2.7, 3.5] & 1.8 [1.6, 2.1] \\
+Random forest & 128 & 6.8 & 120 & 136 & 2.5 [2.4, 2.7] & 2.6 [2.5, 2.8] \\
+XGBoost & 102 & 14.2 & 90 & 125 & 3.2 [2.6, 3.6] & 3.3 [2.7, 3.7] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\renewcommand{\thetable}{S5b}
+\begin{table}[ht]
+\centering
+\caption{Dataset~B: random-split RMSE (percentage points) across 20 repetitions and grouped-to-random error ratios.}
+\label{tab:S5b}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrccc@{}}
+\toprule
+ & \multicolumn{5}{c}{Random-split RMSE over repetitions} & \multicolumn{3}{c}{Inflation ratio: mean [range]} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-9}
+Model & Mean & SD & Min & Max & $R^2$ range & Condition-out & MC-out & EBRT-out \\
+\midrule
+Training mean & 10.84 & 2.28 & 7.51 & 15.57 & $-0.39$--$-0.01$ & 1.0 [0.7, 1.4] & 1.0 [0.7, 1.5] & 1.2 [0.8, 1.7] \\
+Mechanistic & 4.54 & 1.02 & 2.26 & 6.01 & 0.59--0.97 & 1.1 [0.8, 2.1] & 1.0 [0.8, 2.0] & 2.0 [1.5, 4.0] \\
+MLR (quadratic) & 2.38 & 0.65 & 1.32 & 4.04 & 0.80--0.99 & 1.6 [0.9, 2.9] & 1.4 [0.8, 2.5] & 4.5 [2.7, 8.1] \\
+SVR-RBF & 0.81 & 0.38 & 0.49 & 2.06 & 0.95--1.00 & 4.2 [1.6, 7.0] & 10.6 [4.2, 17.8] & 14.8 [5.8, 24.8] \\
+SVR-poly3 & 1.00 & 0.49 & 0.51 & 2.56 & 0.92--1.00 & 2.2 [0.9, 4.3] & 12.9 [5.0, 25.3] & 13.2 [5.1, 25.9] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\setcounter{table}{5}
+\renewcommand{\thetable}{S\arabic{table}}
+\section*{S6. Robustness of the leave-one-phase-out result to single blocks}
+Predictions were not refitted: each row omits one block from the pooled error calculation.
+
+\begin{table}[ht]
+\centering
+\caption{Dataset~A: phase-out MAE (mg\,m$^{-3}$) after omitting each block from the pooled evaluation; bold marks the lowest error.}
+\label{tab:S6}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Block removed & Training mean & Mechanistic & Ridge & SVR-RBF & Random forest & XGBoost \\
+\midrule
+A-I & \textbf{265} & 330 & 424 & 413 & 363 & 370 \\
+A-II & \textbf{222} & 271 & 299 & 296 & 254 & 238 \\
+A-III & \textbf{233} & 262 & 358 & 333 & 301 & 336 \\
+A-IV & \textbf{267} & 299 & 409 & 325 & 365 & 360 \\
+B-I & \textbf{267} & 329 & 425 & 415 & 366 & 371 \\
+B-II & \textbf{244} & 277 & 343 & 359 & 285 & 260 \\
+B-III & \textbf{286} & 328 & 413 & 383 & 320 & 327 \\
+B-IV & 287 & \textbf{285} & 369 & 397 & 357 & 365 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\clearpage
+\section*{S7. Statistical forecasting benchmarks}
+Values below are taken from the accompanying fresh-run CSV files, without retraining during manuscript preparation. Errors are rounded as in that output; differences computed from unrounded errors need not equal differences of rounded values. Bootstrap verdicts are descriptive and unadjusted for multiple comparisons.
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset~A: forecast MAE (mg\,m$^{-3}$) for persistence and statistical benchmarks.}
+\label{tab:S7}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Start day & Horizon (d) & Persistence & Smoothing & AR(1) & Drift \\
+\midrule
+40 & 5 & 78 & 76 & 93 & 84 \\
+50 & 5 & 81 & 80 & 97 & 86 \\
+50 & 10 & 118 & 117 & 159 & 134 \\
+60 & 5 & 85 & 84 & 103 & 90 \\
+60 & 10 & 123 & 121 & 169 & 140 \\
+60 & 15 & 172 & 168 & 266 & 198 \\
+80 & 5 & 73 & 72 & 81 & 78 \\
+80 & 10 & 109 & 107 & 143 & 124 \\
+80 & 15 & 146 & 142 & 254 & 177 \\
+100 & 5 & 77 & 76 & 84 & 80 \\
+100 & 10 & 118 & 117 & 140 & 132 \\
+100 & 15 & 162 & 158 & 208 & 185 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+Across the 12 settings, smoothing had a lower point MAE in all 12 and a bootstrap interval below zero in two; AR(1) had no interval excluding zero, and drift had an interval above zero in ten.
+
+\clearpage
+\section*{S8. Constrained and hybrid learners}
+The primary scheme-level RMSEs are given in the main text. Per-level MAEs below are taken from the accompanying CSV output; condition-level resampling does not establish independent factor-level replication.
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset~B: MAE (percentage points) at withheld factor levels.}
+\label{tab:S8}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Factor & Model & Low & Middle & High \\
+\midrule
+MC & XGBoost (unconstrained) & 5.82 & 5.72 & 5.59 \\
+MC & XGBoost (monotone in EBRT) & 6.09 & 5.16 & 5.61 \\
+MC & Physics + GP residual (hybrid) & 5.32 & 1.28 & 1.50 \\
+EBRT & XGBoost (unconstrained) & 14.16 & 14.16 & 2.42 \\
+EBRT & XGBoost (monotone in EBRT) & 13.94 & 14.77 & 2.76 \\
+EBRT & Physics + GP residual (hybrid) & 11.25 & 3.33 & 5.62 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+MC levels are 30, 70 and 90\,\%; EBRT levels are 20, 40 and 60~s. The middle-level holdouts test interpolation; the edge-level holdouts test extrapolation.
+\renewcommand{\thetable}{S8b}
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset~B: RMSE differences from the physics model and descriptive 95\,\% bootstrap intervals.}
+\label{tab:S8b}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Holdout & Model & $\Delta$RMSE & 95\,\% interval \\
+\midrule
+condition-out & XGBoost (unconstrained) & -3.14 & [-4.50, -1.83] \\
+condition-out & XGBoost (monotone in EBRT) & -1.86 & [-3.74, 0.05] \\
+condition-out & Physics + GP residual (hybrid) & -3.28 & [-4.48, -1.99] \\
+MC-level-out & XGBoost (unconstrained) & 3.78 & [0.10, 7.17] \\
+MC-level-out & XGBoost (monotone in EBRT) & 3.57 & [0.01, 6.90] \\
+MC-level-out & Physics + GP residual (hybrid) & -0.73 & [-1.49, -0.31] \\
+EBRT-level-out & XGBoost (unconstrained) & 4.84 & [-1.55, 11.04] \\
+EBRT-level-out & XGBoost (monotone in EBRT) & 4.88 & [-1.49, 11.10] \\
+EBRT-level-out & Physics + GP residual (hybrid) & 0.00 & [0.00, 0.00] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\clearpage
+\section*{S9. Prediction-interval coverage and width}
+Nominal coverage is 0.90. These are cross-validated absolute-residual intervals, without a row-level exchangeability guarantee. Dataset~A calibration groups are reactor--phase blocks, including in the cross-reactor outer test; Dataset~B calibration uses the corresponding condition or factor-level groups. Widths are in outlet concentration (mg\,m$^{-3}$) for A and RE percentage points for B.
+\setcounter{table}{8}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset~A: empirical coverage / mean interval width by calibration and outer holdout.}
+\label{tab:S9}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Model & Calibration & Random & Phase out & Reactor out \\
+\midrule
+Mechanistic & grouped & 0.93 / 1127.44 & 0.81 / 1138.56 & 1.00 / 1169.90 \\
+Mechanistic & random & 0.93 / 975.87 & 0.67 / 901.54 & 0.92 / 959.80 \\
+SVR-RBF & grouped & 1.00 / 1481.89 & 0.79 / 1405.78 & 0.97 / 1378.89 \\
+SVR-RBF & random & 0.96 / 846.36 & 0.50 / 493.42 & 0.58 / 545.81 \\
+XGBoost & grouped & 1.00 / 1844.77 & 0.82 / 1641.36 & 0.89 / 1494.06 \\
+XGBoost & random & 0.99 / 659.69 & 0.54 / 446.31 & 0.54 / 572.60 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\renewcommand{\thetable}{S9b}
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset~B: empirical coverage / mean interval width by calibration and outer holdout.}
+\label{tab:S9b}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model & Calibration & Random & Condition out & MC out & EBRT out \\
+\midrule
+Physics & grouped & 0.92 / 16.86 & 0.89 / 16.73 & 1.00 / 150.52 & 0.87 / 41.82 \\
+Physics & random & 0.88 / 15.26 & 0.87 / 14.48 & 0.85 / 17.46 & 0.70 / 16.26 \\
+SVR-RBF & grouped & 1.00 / 20.13 & 1.00 / 20.87 & 1.00 / 45.49 & 0.78 / 42.20 \\
+SVR-RBF & random & 0.95 / 4.85 & 0.37 / 2.56 & 0.17 / 3.06 & 0.11 / 4.30 \\
+SVR-poly3 & grouped & 1.00 / 12.02 & 0.89 / 10.44 & 0.81 / 38.76 & 0.78 / 40.76 \\
+SVR-poly3 & random & 0.90 / 3.45 & 0.44 / 2.85 & 0.37 / 4.03 & 0.11 / 4.02 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\clearpage
+\section*{S10. Simulation summaries}
+Each setting uses 30 independently generated datasets. Entries give the median grouped-to-random error ratio and the empirical 10th--90th percentiles across simulation runs; these are not confidence intervals. The noise state starts at zero.
+\setcounter{table}{9}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\begin{table}[htbp]
+\centering
+\caption{Factorial simulation: grouped-to-random error ratios.}
+\label{tab:S10}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}rlrrr@{}}
+\toprule
+Replicates & Model & Median & 10th percentile & 90th percentile \\
+\midrule
+1 & Physics & 1.04 & 0.86 & 1.20 \\
+1 & Random forest & 0.98 & 0.77 & 1.11 \\
+1 & SVR-RBF & 0.90 & 0.73 & 1.14 \\
+2 & Physics & 1.16 & 1.05 & 1.31 \\
+2 & Random forest & 1.78 & 1.39 & 2.31 \\
+2 & SVR-RBF & 2.72 & 1.75 & 4.05 \\
+3 & Physics & 1.24 & 1.18 & 1.35 \\
+3 & Random forest & 3.05 & 2.44 & 4.22 \\
+3 & SVR-RBF & 5.84 & 2.67 & 7.94 \\
+5 & Physics & 1.27 & 1.19 & 1.36 \\
+5 & Random forest & 6.04 & 4.36 & 8.07 \\
+5 & SVR-RBF & 7.92 & 6.66 & 9.25 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\renewcommand{\thetable}{S10b}
+
+\begin{table}[htbp]
+\centering
+\caption{Phased time-series simulation: grouped-to-random error ratios.}
+\label{tab:S10b}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}rlrrr@{}}
+\toprule
+$\phi$ & Model & Median & 10th percentile & 90th percentile \\
+\midrule
+0.00 & Mechanistic & 1.16 & 1.10 & 1.21 \\
+0.00 & Random forest & 1.50 & 1.25 & 1.73 \\
+0.00 & XGBoost & 1.36 & 1.21 & 1.58 \\
+0.50 & Mechanistic & 1.17 & 1.07 & 1.23 \\
+0.50 & Random forest & 1.50 & 1.25 & 1.62 \\
+0.50 & XGBoost & 1.36 & 1.20 & 1.58 \\
+0.80 & Mechanistic & 1.18 & 1.14 & 1.21 \\
+0.80 & Random forest & 1.57 & 1.39 & 1.69 \\
+0.80 & XGBoost & 1.44 & 1.20 & 1.59 \\
+0.95 & Mechanistic & 1.20 & 1.17 & 1.28 \\
+0.95 & Random forest & 1.73 & 1.58 & 1.96 \\
+0.95 & XGBoost & 1.53 & 1.36 & 1.62 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\clearpage
+\section*{S11. Complete temporal-cutoff sensitivity for Dataset C}
+These fixed-origin holdouts use observed test-day operational inputs and do not define a common forecast horizon. Errors are MAE in RE percentage points. No confidence intervals were constructed. The same baselines are repeated across feature sets for comparison. The training/test sizes for cutoffs 94, 108 and 124 are respectively 18/57, 33/42 and 55/20 for L3, and 20/60, 35/45 and 57/23 for D4.
+\setcounter{table}{10}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset~C (L3): temporal-holdout MAE across all evaluated cutoffs.}
+\label{tab:S11}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Features & Model & Day 94 & Day 108 & Day 124 \\
+\midrule
+minimal & Train mean & 13.88 & 14.46 & 11.60 \\
+minimal & Train median & 14.30 & 15.03 & 12.61 \\
+minimal & Ridge & 13.10 & 13.73 & 22.88 \\
+minimal & SVR-RBF & 14.66 & 15.27 & 12.68 \\
+minimal & Random Forest & 12.96 & 13.75 & 15.17 \\
+minimal & XGBoost & 14.48 & 14.17 & 14.76 \\
+operational & Train mean & 13.88 & 14.46 & 11.60 \\
+operational & Train median & 14.30 & 15.03 & 12.61 \\
+operational & Ridge & 15.10 & 12.03 & 17.77 \\
+operational & SVR-RBF & 14.81 & 15.04 & 16.02 \\
+operational & Random Forest & 13.31 & 13.80 & 17.75 \\
+operational & XGBoost & 14.84 & 14.16 & 18.03 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\renewcommand{\thetable}{S11b}
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset~C (D4): temporal-holdout MAE across all evaluated cutoffs.}
+\label{tab:S11b}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Features & Model & Day 94 & Day 108 & Day 124 \\
+\midrule
+minimal & Train mean & 17.50 & 17.16 & 12.04 \\
+minimal & Train median & 16.85 & 19.21 & 12.19 \\
+minimal & Ridge & 30.05 & 16.62 & 17.11 \\
+minimal & SVR-RBF & 17.06 & 15.80 & 15.51 \\
+minimal & Random Forest & 19.42 & 15.98 & 16.91 \\
+minimal & XGBoost & 16.81 & 16.26 & 16.85 \\
+operational & Train mean & 17.50 & 17.16 & 12.04 \\
+operational & Train median & 16.85 & 19.21 & 12.19 \\
+operational & Ridge & 26.18 & 14.93 & 18.12 \\
+operational & SVR-RBF & 17.94 & 18.29 & 16.85 \\
+operational & Random Forest & 19.08 & 16.75 & 19.70 \\
+operational & XGBoost & 17.76 & 18.28 & 20.66 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+The training mean has the lowest observed MAE for both targets at day 124, whereas operational ridge has the lowest MAE at day 108. These contrasts demonstrate cutoff-dependent rankings; they do not isolate the separate effects of training size, operating-regime shift and temporal dependence.
+
+\end{document}

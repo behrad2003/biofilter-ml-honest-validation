@@ -1,0 +1,47 @@
+{
+  "basis": "Uploaded execution record and uploaded results; models were not rerun during packaging.",
+  "executed_code_cells": 23,
+  "execution_counts_sequential": true,
+  "recorded_cell_errors": 0,
+  "verified_manifest_entries": 52,
+  "manifest_mismatches": 0,
+  "C_outer_model_records_recomputed": 408,
+  "C_prediction_rows": 8544,
+  "C_summary_rows": 312,
+  "C_logged_inner_fit_failures": 0,
+  "temporal_cutoffs": [
+    94,
+    108,
+    124
+  ],
+  "recorded_environment": {
+    "python": "3.13.16",
+    "packages": {
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.6.1",
+      "xgboost": "3.4.1",
+      "matplotlib": "3.10.0",
+      "openpyxl": "3.1.5",
+      "tqdm": "4.67.3",
+      "ipython": "7.34.0"
+    },
+    "completed_at_utc": "2026-12-01T12:12:44.862965+00:00",
+    "status": "completed",
+    "scope": [
+      "Dataset A",
+      "Dataset B",
+      "Dataset C"
+    ]
+  },
+  "core_csv_files_compared": 32,
+  "core_csv_files_with_changes": 22,
+  "important_notes": [
+    "Do not combine new-run figures with old-run rounded manuscript tables.",
+    "Several Python/numerical-library versions changed together; this audit does not isolate the cause of numerical changes.",
+    "The monotone-XGBoost moisture-out bootstrap lower bound moved from -0.01 to +0.01; this is a borderline descriptive change.",
+    "At day 124, the training-mean baseline has the lowest temporal MAE for both pollutants across the evaluated feature sets/models.",
+    "The new release DOI has not been issued or inserted."
+  ]
+}

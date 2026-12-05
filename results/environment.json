@@ -1,0 +1,21 @@
+{
+  "python": "3.13.16",
+  "packages": {
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.4.1",
+    "matplotlib": "3.10.0",
+    "openpyxl": "3.1.5",
+    "tqdm": "4.67.3",
+    "ipython": "7.34.0"
+  },
+  "completed_at_utc": "2026-12-01T12:12:44.862965+00:00",
+  "status": "completed",
+  "scope": [
+    "Dataset A",
+    "Dataset B",
+    "Dataset C"
+  ]
+}

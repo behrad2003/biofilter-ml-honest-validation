@@ -1,0 +1,235 @@
+--- previous/supplementary.tex
++++ fresh_run/supplementary.tex
+@@ -31,16 +31,16 @@
+ \toprule
+ Start day & Horizon (d) & $n$ & Persistence & Mechanistic & Mech.\ + last res. & Adapt.\ + last res. & Direct ridge & Direct XGBoost \\
+ \midrule
+-40 & 5 & 64 & 78 & 276$^{*}$ & 87$^{*}$ & 95 & 120$^{*}$ & 102$^{*}$ \\
+-50 & 5 & 60 & 81 & 288$^{*}$ & 92$^{*}$ & 100$^{*}$ & 127$^{*}$ & 107$^{*}$ \\
++40 & 5 & 64 & 78 & 276$^{*}$ & 87$^{*}$ & 95 & 120$^{*}$ & 101$^{*}$ \\
++50 & 5 & 60 & 81 & 288$^{*}$ & 92$^{*}$ & 100$^{*}$ & 127$^{*}$ & 106$^{*}$ \\
+ 50 & 10 & 60 & 118 & 306$^{*}$ & 132$^{*}$ & 164 & 185$^{*}$ & 178$^{*}$ \\
+-60 & 5 & 56 & 85 & 301$^{*}$ & 97$^{*}$ & 106$^{*}$ & 135$^{*}$ & 113$^{*}$ \\
+-60 & 10 & 56 & 123 & 319$^{*}$ & 138$^{*}$ & 173 & 196$^{*}$ & 186$^{*}$ \\
++60 & 5 & 56 & 85 & 301$^{*}$ & 97$^{*}$ & 106$^{*}$ & 135$^{*}$ & 111$^{*}$ \\
++60 & 10 & 56 & 123 & 319$^{*}$ & 138$^{*}$ & 173 & 196$^{*}$ & 187$^{*}$ \\
+ 60 & 15 & 56 & 172 & 345$^{*}$ & 193$^{*}$ & 247$^{*}$ & 280$^{*}$ & 206$^{*}$ \\
+-80 & 5 & 48 & 73 & 313$^{*}$ & 86$^{*}$ & 95$^{*}$ & 127$^{*}$ & 105$^{*}$ \\
++80 & 5 & 48 & 73 & 313$^{*}$ & 86$^{*}$ & 95$^{*}$ & 127$^{*}$ & 104$^{*}$ \\
+ 80 & 10 & 48 & 109 & 328$^{*}$ & 126$^{*}$ & 162 & 192$^{*}$ & 153$^{*}$ \\
+-80 & 15 & 48 & 146 & 346$^{*}$ & 171$^{*}$ & 234$^{*}$ & 272$^{*}$ & 185$^{*}$ \\
+-100 & 5 & 40 & 77 & 341$^{*}$ & 91$^{*}$ & 100 & 139$^{*}$ & 114$^{*}$ \\
++80 & 15 & 48 & 146 & 346$^{*}$ & 171$^{*}$ & 234$^{*}$ & 272$^{*}$ & 186$^{*}$ \\
++100 & 5 & 40 & 77 & 341$^{*}$ & 91$^{*}$ & 100 & 139$^{*}$ & 113$^{*}$ \\
+ 100 & 10 & 40 & 118 & 359$^{*}$ & 136$^{*}$ & 175 & 216$^{*}$ & 170$^{*}$ \\
+ 100 & 15 & 40 & 162 & 377$^{*}$ & 190$^{*}$ & 252$^{*}$ & 310$^{*}$ & 207$^{*}$ \\
+ \bottomrule
+@@ -193,7 +193,7 @@
+ Ridge & 215 & 8.1 & 206 & 227 & 1.8 [1.7, 1.8] & 1.8 [1.7, 1.9] \\
+ SVR-RBF & 123 & 11.7 & 104 & 134 & 3.0 [2.7, 3.5] & 1.8 [1.6, 2.1] \\
+ Random forest & 128 & 6.8 & 120 & 136 & 2.5 [2.4, 2.7] & 2.6 [2.5, 2.8] \\
+-XGBoost & 102 & 13.3 & 91 & 125 & 3.2 [2.6, 3.6] & 3.3 [2.7, 3.7] \\
++XGBoost & 102 & 14.2 & 90 & 125 & 3.2 [2.6, 3.6] & 3.3 [2.7, 3.7] \\
+ \bottomrule
+ \end{tabular}
+ \end{table}
+@@ -235,14 +235,14 @@
+ \toprule
+ Block removed & Training mean & Mechanistic & Ridge & SVR-RBF & Random forest & XGBoost \\
+ \midrule
+-A-I & \textbf{265} & 330 & 424 & 413 & 363 & 366 \\
+-A-II & \textbf{222} & 271 & 299 & 296 & 254 & 235 \\
+-A-III & \textbf{233} & 262 & 358 & 333 & 301 & 332 \\
+-A-IV & \textbf{267} & 299 & 409 & 325 & 365 & 358 \\
+-B-I & \textbf{267} & 329 & 425 & 415 & 366 & 368 \\
+-B-II & \textbf{244} & 277 & 343 & 359 & 285 & 257 \\
+-B-III & \textbf{286} & 328 & 413 & 383 & 320 & 324 \\
+-B-IV & 287 & \textbf{285} & 369 & 397 & 357 & 362 \\
++A-I & \textbf{265} & 330 & 424 & 413 & 363 & 370 \\
++A-II & \textbf{222} & 271 & 299 & 296 & 254 & 238 \\
++A-III & \textbf{233} & 262 & 358 & 333 & 301 & 336 \\
++A-IV & \textbf{267} & 299 & 409 & 325 & 365 & 360 \\
++B-I & \textbf{267} & 329 & 425 & 415 & 366 & 371 \\
++B-II & \textbf{244} & 277 & 343 & 359 & 285 & 260 \\
++B-III & \textbf{286} & 328 & 413 & 383 & 320 & 327 \\
++B-IV & 287 & \textbf{285} & 369 & 397 & 357 & 365 \\
+ \bottomrule
+ \end{tabular}
+ \end{table}
+@@ -250,7 +250,7 @@
+ 
+ \clearpage
+ \section*{S7. Statistical forecasting benchmarks}
+-All values below are transcribed from the saved output of notebook cell 18 (zero-based indexing), without retraining. Errors are rounded as in that output; differences computed from unrounded errors need not equal differences of rounded values. Bootstrap verdicts are descriptive and unadjusted for multiple comparisons.
++Values below are taken from the accompanying fresh-run CSV files, without retraining during manuscript preparation. Errors are rounded as in that output; differences computed from unrounded errors need not equal differences of rounded values. Bootstrap verdicts are descriptive and unadjusted for multiple comparisons.
+ 
+ \begin{table}[htbp]
+ \centering
+@@ -283,7 +283,7 @@
+ 
+ \clearpage
+ \section*{S8. Constrained and hybrid learners}
+-The primary scheme-level RMSEs are given in the main text. Per-level MAEs below are reproduced from the saved cell-18 output; condition-level resampling does not establish independent factor-level replication.
++The primary scheme-level RMSEs are given in the main text. Per-level MAEs below are taken from the accompanying CSV output; condition-level resampling does not establish independent factor-level replication.
+ 
+ \begin{table}[htbp]
+ \centering
+@@ -296,11 +296,11 @@
+ \toprule
+ Factor & Model & Low & Middle & High \\
+ \midrule
+-MC & XGBoost (unconstrained) & 5.83 & 5.71 & 5.6 \\
+-MC & XGBoost (monotone in EBRT) & 6.07 & 5.14 & 5.61 \\
+-MC & Physics + GP residual (hybrid) & 5.32 & 1.28 & 1.5 \\
+-EBRT & XGBoost (unconstrained) & 14.17 & 14.16 & 2.42 \\
+-EBRT & XGBoost (monotone in EBRT) & 13.94 & 14.78 & 2.75 \\
++MC & XGBoost (unconstrained) & 5.82 & 5.72 & 5.59 \\
++MC & XGBoost (monotone in EBRT) & 6.09 & 5.16 & 5.61 \\
++MC & Physics + GP residual (hybrid) & 5.32 & 1.28 & 1.50 \\
++EBRT & XGBoost (unconstrained) & 14.16 & 14.16 & 2.42 \\
++EBRT & XGBoost (monotone in EBRT) & 13.94 & 14.77 & 2.76 \\
+ EBRT & Physics + GP residual (hybrid) & 11.25 & 3.33 & 5.62 \\
+ \bottomrule
+ \end{tabular}
+@@ -320,15 +320,15 @@
+ \toprule
+ Holdout & Model & $\Delta$RMSE & 95\,\% interval \\
+ \midrule
+-condition-out & XGBoost (unconstrained) & -3.13 & [-4.50, -1.82] \\
+-condition-out & XGBoost (monotone in EBRT) & -1.84 & [-3.73, 0.07] \\
++condition-out & XGBoost (unconstrained) & -3.14 & [-4.50, -1.83] \\
++condition-out & XGBoost (monotone in EBRT) & -1.86 & [-3.74, 0.05] \\
+ condition-out & Physics + GP residual (hybrid) & -3.28 & [-4.48, -1.99] \\
+-MC-level-out & XGBoost (unconstrained) & 3.78 & [0.10, 7.16] \\
+-MC-level-out & XGBoost (monotone in EBRT) & 3.56 & [-0.01, 6.90] \\
++MC-level-out & XGBoost (unconstrained) & 3.78 & [0.10, 7.17] \\
++MC-level-out & XGBoost (monotone in EBRT) & 3.57 & [0.01, 6.90] \\
+ MC-level-out & Physics + GP residual (hybrid) & -0.73 & [-1.49, -0.31] \\
+-EBRT-level-out & XGBoost (unconstrained) & 4.84 & [-1.55, 11.05] \\
+-EBRT-level-out & XGBoost (monotone in EBRT) & 4.89 & [-1.49, 11.09] \\
+-EBRT-level-out & Physics + GP residual (hybrid) & -0.00 & [-0.00, 0.00] \\
++EBRT-level-out & XGBoost (unconstrained) & 4.84 & [-1.55, 11.04] \\
++EBRT-level-out & XGBoost (monotone in EBRT) & 4.88 & [-1.49, 11.10] \\
++EBRT-level-out & Physics + GP residual (hybrid) & 0.00 & [0.00, 0.00] \\
+ \bottomrule
+ \end{tabular}
+ \end{adjustbox}
+@@ -355,8 +355,8 @@
+ Mechanistic & random & 0.93 / 975.87 & 0.67 / 901.54 & 0.92 / 959.80 \\
+ SVR-RBF & grouped & 1.00 / 1481.89 & 0.79 / 1405.78 & 0.97 / 1378.89 \\
+ SVR-RBF & random & 0.96 / 846.36 & 0.50 / 493.42 & 0.58 / 545.81 \\
+-XGBoost & grouped & 1.00 / 1844.18 & 0.82 / 1639.61 & 0.89 / 1494.17 \\
+-XGBoost & random & 0.99 / 663.40 & 0.53 / 440.96 & 0.53 / 558.28 \\
++XGBoost & grouped & 1.00 / 1844.77 & 0.82 / 1641.36 & 0.89 / 1494.06 \\
++XGBoost & random & 0.99 / 659.69 & 0.54 / 446.31 & 0.54 / 572.60 \\
+ \bottomrule
+ \end{tabular}
+ \end{adjustbox}
+@@ -403,13 +403,13 @@
+ Replicates & Model & Median & 10th percentile & 90th percentile \\
+ \midrule
+ 1 & Physics & 1.04 & 0.86 & 1.20 \\
+-1 & Random forest & 0.98 & 0.78 & 1.11 \\
++1 & Random forest & 0.98 & 0.77 & 1.11 \\
+ 1 & SVR-RBF & 0.90 & 0.73 & 1.14 \\
+ 2 & Physics & 1.16 & 1.05 & 1.31 \\
+-2 & Random forest & 1.78 & 1.37 & 2.32 \\
++2 & Random forest & 1.78 & 1.39 & 2.31 \\
+ 2 & SVR-RBF & 2.72 & 1.75 & 4.05 \\
+ 3 & Physics & 1.24 & 1.18 & 1.35 \\
+-3 & Random forest & 3.05 & 2.46 & 4.22 \\
++3 & Random forest & 3.05 & 2.44 & 4.22 \\
+ 3 & SVR-RBF & 5.84 & 2.67 & 7.94 \\
+ 5 & Physics & 1.27 & 1.19 & 1.36 \\
+ 5 & Random forest & 6.04 & 4.36 & 8.07 \\
+@@ -433,19 +433,82 @@
+ \midrule
+ 0.00 & Mechanistic & 1.16 & 1.10 & 1.21 \\
+ 0.00 & Random forest & 1.50 & 1.25 & 1.73 \\
+-0.00 & XGBoost & 1.36 & 1.21 & 1.56 \\
++0.00 & XGBoost & 1.36 & 1.21 & 1.58 \\
+ 0.50 & Mechanistic & 1.17 & 1.07 & 1.23 \\
+ 0.50 & Random forest & 1.50 & 1.25 & 1.62 \\
+-0.50 & XGBoost & 1.35 & 1.20 & 1.58 \\
++0.50 & XGBoost & 1.36 & 1.20 & 1.58 \\
+ 0.80 & Mechanistic & 1.18 & 1.14 & 1.21 \\
+ 0.80 & Random forest & 1.57 & 1.39 & 1.69 \\
+-0.80 & XGBoost & 1.44 & 1.20 & 1.58 \\
++0.80 & XGBoost & 1.44 & 1.20 & 1.59 \\
+ 0.95 & Mechanistic & 1.20 & 1.17 & 1.28 \\
+ 0.95 & Random forest & 1.73 & 1.58 & 1.96 \\
+-0.95 & XGBoost & 1.53 & 1.37 & 1.62 \\
+-\bottomrule
+-\end{tabular}
+-\end{adjustbox}
+-\end{table}
++0.95 & XGBoost & 1.53 & 1.36 & 1.62 \\
++\bottomrule
++\end{tabular}
++\end{adjustbox}
++\end{table}
++
++
++\clearpage
++\section*{S11. Complete temporal-cutoff sensitivity for Dataset C}
++These fixed-origin holdouts use observed test-day operational inputs and do not define a common forecast horizon. Errors are MAE in RE percentage points. No confidence intervals were constructed. The same baselines are repeated across feature sets for comparison. The training/test sizes for cutoffs 94, 108 and 124 are respectively 18/57, 33/42 and 55/20 for L3, and 20/60, 35/45 and 57/23 for D4.
++\setcounter{table}{10}
++\renewcommand{\thetable}{S\arabic{table}}
++
++\begin{table}[htbp]
++\centering
++\caption{Dataset~C (L3): temporal-holdout MAE across all evaluated cutoffs.}
++\label{tab:S11}
++\footnotesize
++\begin{adjustbox}{max width=\linewidth}
++\begin{tabular}{@{}llrrr@{}}
++\toprule
++Features & Model & Day 94 & Day 108 & Day 124 \\
++\midrule
++minimal & Train mean & 13.88 & 14.46 & 11.60 \\
++minimal & Train median & 14.30 & 15.03 & 12.61 \\
++minimal & Ridge & 13.10 & 13.73 & 22.88 \\
++minimal & SVR-RBF & 14.66 & 15.27 & 12.68 \\
++minimal & Random Forest & 12.96 & 13.75 & 15.17 \\
++minimal & XGBoost & 14.48 & 14.17 & 14.76 \\
++operational & Train mean & 13.88 & 14.46 & 11.60 \\
++operational & Train median & 14.30 & 15.03 & 12.61 \\
++operational & Ridge & 15.10 & 12.03 & 17.77 \\
++operational & SVR-RBF & 14.81 & 15.04 & 16.02 \\
++operational & Random Forest & 13.31 & 13.80 & 17.75 \\
++operational & XGBoost & 14.84 & 14.16 & 18.03 \\
++\bottomrule
++\end{tabular}
++\end{adjustbox}
++\end{table}
++\renewcommand{\thetable}{S11b}
++
++\begin{table}[htbp]
++\centering
++\caption{Dataset~C (D4): temporal-holdout MAE across all evaluated cutoffs.}
++\label{tab:S11b}
++\footnotesize
++\begin{adjustbox}{max width=\linewidth}
++\begin{tabular}{@{}llrrr@{}}
++\toprule
++Features & Model & Day 94 & Day 108 & Day 124 \\
++\midrule
++minimal & Train mean & 17.50 & 17.16 & 12.04 \\
++minimal & Train median & 16.85 & 19.21 & 12.19 \\
++minimal & Ridge & 30.05 & 16.62 & 17.11 \\
++minimal & SVR-RBF & 17.06 & 15.80 & 15.51 \\
++minimal & Random Forest & 19.42 & 15.98 & 16.91 \\
++minimal & XGBoost & 16.81 & 16.26 & 16.85 \\
++operational & Train mean & 17.50 & 17.16 & 12.04 \\
++operational & Train median & 16.85 & 19.21 & 12.19 \\
++operational & Ridge & 26.18 & 14.93 & 18.12 \\
++operational & SVR-RBF & 17.94 & 18.29 & 16.85 \\
++operational & Random Forest & 19.08 & 16.75 & 19.70 \\
++operational & XGBoost & 17.76 & 18.28 & 20.66 \\
++\bottomrule
++\end{tabular}
++\end{adjustbox}
++\end{table}
++The training mean has the lowest observed MAE for both targets at day 124, whereas operational ridge has the lowest MAE at day 108. These contrasts demonstrate cutoff-dependent rankings; they do not isolate the separate effects of training size, operating-regime shift and temporal dependence.
+ 
+ \end{document}

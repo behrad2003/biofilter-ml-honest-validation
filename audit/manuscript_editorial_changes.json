@@ -1,0 +1,117 @@
+[
+  {
+    "reason": "Record actual fresh-run Python version.",
+    "before": "Python 3.12 with",
+    "after": "Python 3.13 with"
+  },
+  {
+    "reason": "Differentiate clean source from execution record.",
+    "before": "approximately 1.1\\,MB, including saved outputs",
+    "after": "approximately 60\\,kB of code and text; executed notebook approximately 2.7\\,MB"
+  },
+  {
+    "reason": "Use supplied execution timestamps without generalising hardware performance.",
+    "before": "Runtime depends on the analyses selected; a complete end-to-end runtime was not recorded",
+    "after": "Approximately 31\\,min for the supplied complete Kaggle run (from output-folder creation to final export)"
+  },
+  {
+    "reason": "Use actual environment manifest.",
+    "before": "The analyses were implemented in Python 3.12.13",
+    "after": "The reported run used Python 3.13.16"
+  },
+  {
+    "reason": "Document provided successful execution and preserve code equivalence.",
+    "before": "The supplied Kaggle notebook contains the core and siloxane analyses with saved execution outputs; package versions are provided in \\texttt{requirements.txt}.",
+    "after": "The supplied execution record contains 23 sequentially executed code cells with no recorded errors. The clean notebook has identical code-cell sources with execution outputs removed. Package versions, input hashes and output hashes are supplied in \\texttt{requirements.txt} and the run manifests. The recorded versions include NumPy 2.1.3, SciPy 1.16.3, scikit-learn 1.6.1 and XGBoost 3.4.1."
+  },
+  {
+    "reason": "Remove superseded internal split name.",
+    "before": "Although the notebook names it \\texttt{random\\_day}, it is not a shuffled random split. ",
+    "after": "It is not a shuffled random split. "
+  },
+  {
+    "reason": "Remove obsolete development history from clean-workflow description.",
+    "before": "Earlier single-split, minimal-input analyses were superseded by this expanded workflow and were not mixed into its results.",
+    "after": ""
+  },
+  {
+    "reason": "Replace previously missing-cutoff limitation with complete new evidence.",
+    "before": "The notebook implements three temporal cutoffs, but its saved multi-cutoff display is truncated; the complete day-108 summary is available. Robustness of this summary to the cutoff choice cannot therefore be established from the saved outputs alone.",
+    "after": "Complete metrics for the three temporal cutoffs are supplied in Supplementary Table S11."
+  },
+  {
+    "reason": "Report all temporal cutoffs, retaining other holdouts as exploratory outputs.",
+    "before": "The present quantitative comparison reports the five-fold and day-108 summary; the other implemented holdouts are not used to support numerical claims here.",
+    "after": "The main quantitative comparison reports the five-fold and day-108 summary; temporal-cutoff sensitivity is reported separately. Complete stage and reactor results are retained in the accompanying CSV files."
+  },
+  {
+    "reason": "Fresh random-split XGBoost range.",
+    "before": "$R^2$ 0.41--0.79 for XGBoost",
+    "after": "$R^2$ 0.41--0.80 for XGBoost"
+  },
+  {
+    "reason": "Fresh cross-reactor bootstrap upper bound.",
+    "before": "63--228 and 31--259",
+    "after": "63--228 and 31--257"
+  },
+  {
+    "reason": "Fresh nested-tuned XGBoost difference and interval.",
+    "before": "\\SI{+119}{\\milli\\gram\\per\\cubic\\metre}; 95\\,\\% CI 24--94 and 45--189",
+    "after": "\\SI{+120}{\\milli\\gram\\per\\cubic\\metre}; 95\\,\\% CI 24--94 and 45--190"
+  },
+  {
+    "reason": "Fresh tuned inflation maximum.",
+    "before": "(1.6--4.0 for leave-one-phase-out",
+    "after": "(1.6--4.1 for leave-one-phase-out"
+  },
+  {
+    "reason": "Fresh forecast ranges.",
+    "before": "MAE 317--465, compared with 53--93",
+    "after": "MAE 317--468, compared with 53--91"
+  },
+  {
+    "reason": "Fresh horizon-sensitive XGBoost differences.",
+    "before": "direct XGBoost ($+24$ to $+63$)",
+    "after": "direct XGBoost ($+23$ to $+64$)"
+  },
+  {
+    "reason": "Fresh simulation summary.",
+    "before": "median 1.35--1.73 for the tree ensembles",
+    "after": "median 1.36--1.73 for the tree ensembles"
+  },
+  {
+    "reason": "Fresh siloxane XGBoost summary.",
+    "before": "rose from 4.82 to 14.16 and from 6.68 to 18.26",
+    "after": "rose from 4.82 to 14.16 and from 6.70 to 18.28"
+  },
+  {
+    "reason": "Remove missing-results caveat after complete outputs supplied.",
+    "before": "The main numerical comparison uses the fully displayed mixed-time and day-108 summaries; the truncated output for other cutoffs limits assessment of cutoff sensitivity.",
+    "after": "The complete temporal-cutoff results show that rankings depend on the cutoff, while the stage, time and loading changes remain confounded."
+  },
+  {
+    "reason": "Report cutoff dependence and prevent selective emphasis on day 108.",
+    "before": "Operational ridge improved on the training mean by 2.43 points for L3 and 2.22 for D4, showing lower observed MAE for ridge while substantial temporal-holdout error remained.",
+    "after": "Operational ridge improved on the training mean by 2.43 points for L3 and 2.22 for D4, showing lower observed MAE for ridge while substantial temporal-holdout error remained. This advantage was specific to the day-108 test: at the day-124 cutoff, the training mean had lower MAE than every learned model for both targets (Supplementary Table S11). At day 94, the lowest operational-feature MAE was obtained by random forest for L3 and the training median for D4."
+  },
+  {
+    "reason": "Qualify discussion against complete cutoff evidence.",
+    "before": "ridge retained a modest numerical advantage over a constant baseline in the temporal holdout",
+    "after": "ridge retained a modest numerical advantage over a constant baseline in the day-108 temporal holdout"
+  },
+  {
+    "reason": "Include new cutoff evidence in conclusions.",
+    "before": "The siloxane extension showed that additional operational predictors can improve within-record estimates without preserving the same model ranking under a temporal holdout.",
+    "after": "The siloxane extension showed that additional operational predictors can improve within-record estimates without preserving the same model ranking under temporal holdouts. The preferred model depended on the temporal cutoff; the training mean was best for both targets at day 124."
+  },
+  {
+    "reason": "Retain bounded qualitative interpretation.",
+    "before": "A monotonicity constraint did not repair extrapolation",
+    "after": "A monotonicity constraint did not repair extrapolation"
+  },
+  {
+    "reason": "Fresh-run borderline bootstrap endpoint must not be hidden.",
+    "before": "Embedding the physics model was more effective.",
+    "after": "For the monotone learner, the moisture-level-out RMSE difference from the physics model was +3.57 points (95\\,\\% descriptive bootstrap interval 0.01--6.90); the lower endpoint is close to zero.\n\nEmbedding the physics model was more effective."
+  }
+]

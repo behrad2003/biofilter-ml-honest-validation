@@ -1,0 +1,1066 @@
+\documentclass[preprint,12pt,authoryear,longtitle]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage{hyperref}
+\usepackage{lineno}
+\usepackage{tikz}
+\usepackage{placeins}
+\usepackage{xurl}
+\emergencystretch=2em
+\hypersetup{hidelinks,hypertexnames=false,pdfauthor={Alireza Rezaee; Behrad Mashadi Zamani Jalayer; Arshia Borazjani; Alireza Shamsi Saeedabad}}
+\usetikzlibrary{positioning,arrows.meta}
+\linenumbers
+
+% Include a figure if its file exists (PDF or PNG); otherwise show a box instead of stopping with an error
+\newcommand{\safefig}[1]{%
+    \IfFileExists{#1.pdf}
+        {\includegraphics[width=\linewidth]{#1}}%
+        {\IfFileExists{#1.png}
+            {\includegraphics[width=\linewidth]{#1}}%
+            {\fbox{\parbox{0.9\linewidth}{\centering\small
+            Missing figure file: \texttt{\detokenize{#1}} (.pdf or .png)}}}%
+    }%
+}
+
+\journal{Environmental Modelling \& Software}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{How reliable are machine-learning models of biofilters? Task-matched validation, naive baselines and physics-based alternatives for VOC and \texorpdfstring{H$_2$S}{H2S} biofiltration}
+
+% =====================================================================
+% AUTHORS
+% =====================================================================
+
+% AUTHORS
+\author[inst1]{Alireza Rezaee\corref{cor1}}
+\ead{arrezaee@ut.ac.ir}
+\cortext[cor1]{Corresponding author}
+
+\author[inst1]{Behrad Mashadi Zamani Jalayer}
+
+
+\author[inst1]{Arshia Borazjani}
+\author[inst1]{Alireza Shamsi Saeedabad}
+
+\affiliation[inst1]{
+    organization={Department of Mechatronics, School of Intelligent Systems, College of Interdisciplinary Science and Technology, University of Tehran},
+    addressline={North Kargar Street},
+    city={Tehran},
+    postcode={14395-515},
+    country={Iran}
+}
+
+\begin{abstract}
+\small
+Random splitting can overstate accuracy when biofilter measurements are dependent. We compared baselines, mechanistic models, machine-learning regressors and hybrids on two core datasets: 72 toluene observations and 54 H$_2$S measurements from 18 triplicated conditions. Grouped errors for flexible learners were up to 15 times their random-split errors. A mechanistic--Gaussian-process hybrid improved condition-out prediction but not residence-time extrapolation. Statistical smoothing marginally outperformed persistence in toluene forecasting; mechanistic and machine-learning forecasts did not improve on it. Randomly calibrated nominal 90\,\% intervals covered as few as 11\,\% of grouped test observations. Simulations illustrated optimism from replication and unmodelled phase effects. An exploratory siloxane study added 75 L3 and 80 D4 observations. With operational predictors, random-forest MAEs increased from 4.79/6.80 percentage points under mixed-time day-grouped evaluation to 13.80/16.75 after a day-108 temporal split; ridge had the lowest operational-feature temporal errors. This extension does not establish multi-site transfer or isolate dependence-related optimism from operating-regime shift. Performance claims should specify the prediction task, available information and unit of independence.
+\end{abstract}
+
+\begin{keyword}
+Biofiltration \sep Biotrickling filter \sep Machine learning \sep Model evaluation \sep Cross-validation \sep Data leakage \sep Mechanistic model
+\end{keyword}
+
+\end{frontmatter}
+
+\section*{Software and data availability}
+
+The supplied analysis notebook contains the core analyses (Datasets~A and B) and the exploratory siloxane extension (Dataset~C). The public version 1.2.1 archive contains the core analyses and their saved results; it does not contain the siloxane extension. Source datasets are identified in Section~\ref{sec:data}.
+
+\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\noindent
+\begin{tabular}{@{}p{0.27\linewidth}p{0.68\linewidth}@{}}
+\toprule
+\textbf{Item} & \textbf{Details} \\
+\midrule
+Name & biofilter-ml-honest-validation \\
+Developers & B.~Mashadi Zamani Jalayer, A.~Rezaee, A.~Borazjani, A.~Shamsi Saeedabad \\
+Contact & behradmzjalayer@ut.ac.ir \\
+Year first available & 2026 \\
+Hardware required & Standard personal computer or cloud notebook (no \mbox{GPU} required) \\
+Software required & Python 3.13 with NumPy, pandas, SciPy, scikit-learn, XGBoost, matplotlib and openpyxl (recorded versions in the accompanying \texttt{requirements.txt}); analyses were run in Kaggle \\
+Language & Python \\
+Program size & Supplied notebook: approximately 98\,kB of code and text; executed notebook approximately 2.7\,MB \\
+Run time & Approximately 31\,min for the supplied complete Kaggle run (from output-folder creation to final export) \\
+Licence & MIT \\
+Availability and cost & Free. Zenodo version 1.2.1 (core analysis): \url{https://doi.org/10.5281/zenodo.23614289}. All versions: \url{https://doi.org/10.5281/zenodo.23182467}. GitHub: \url{https://github.com/behrad2003/biofilter-ml-honest-validation} \\
+Data & Dataset~A \citep{Xue2024}: cleaned table in the core repository. Dataset~B: \citet{ZareiData2025}. Dataset~C: \citet{SiloxaneData2026} \\
+\bottomrule
+\end{tabular}
+\endgroup
+
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Biofilters and biotrickling filters remove volatile organic compounds (VOCs), odorous compounds and H$_2$S from waste gases at ambient conditions with low energy and chemical demand \citep{Rybarczyk2022}. Their performance depends on the empty bed residence time (EBRT), pollutant load, bed moisture and a microbial community that evolves over weeks to months. Mechanistic models describe these processes through gas- and biofilm-phase mass balances, biodegradation kinetics and, where relevant, bed drying \citep{Deshusses1995, Morales2003}. They are interpretable and, in principle, transferable, but require parameters that are difficult to measure and omit processes such as microbial adaptation and interactions between pollutants.
+
+Data-driven models have therefore been proposed as an alternative. Artificial neural networks have predicted the removal of H$_2$S, NH$_3$, styrene, n-hexane, trichloroethylene and VOC mixtures \citep{Rene2009, Rene2011, Rene2013, Zamir2011, Lopez2017, Baskaran2019, Dewidar2022}, and recent studies combine neuro-fuzzy systems, support vector machines, gradient boosting, metaheuristic tuning, SHAP-based interpretation and genetic-algorithm optimisation \citep{Danaee2018, Baziar2025, Zarei2025, Liu2026}. Several report test $R^2$ values near 0.99. Few have tested models on genuinely independent data, such as a second full-scale plant \citep{Barbusinski2024} or full-scale drinking-water biofilters \citep{Uzma2025}.
+
+For future wireless monitoring of biofilters, compact broadband antenna designs \citep{Mohamadzade2017} could be evaluated as communication components; their suitability for this application remains to be established.
+
+How the test data are chosen matters as much as the model. Biofilter datasets are typically long records of one or two reactors, in which consecutive samples are strongly correlated and grouped into operating phases, or factorial experiments with replicated conditions. A random split can then place neighbouring days or replicates of the same condition in both training and test sets. Such overlap can make the estimated error optimistic for deployment to new phases or conditions. Dependence-related evaluation bias is well documented in ecology, time-series forecasting and ML-based science \citep{Roberts2017, Bergmeir2012, Kapoor2023}, where grouped or forward-in-time validation is recommended. Environmental modelling has long required that models be evaluated against their intended purpose \citep{Jakeman2006, Bennett2013}, and target-oriented or spatial cross-validation has exposed much lower skill than random cross-validation for spatio-temporal ML models \citep{Meyer2018, Ploton2020}, clustered environmental data \citep{Guignard2024} and wastewater effluent forecasting \citep{Wang2026}. Nevertheless, random splitting remains common in published biofilter applications: random 80/20 splits were applied, for example, to 131 consecutive daily observations of an n-hexane biofilter \citep{Baziar2025} and to a triplicated factorial design for H$_2$S removal \citep{Zarei2025}, a shortcoming also noted in recent reviews of environmental ML \citep{Zhu2023, Cahyana2025} (Table~\ref{tab:literature}). A systematic comparison of random and dependence-aware validation across biofilter time series and replicated experiments, using the same held-out observations for simple, mechanistic and machine-learning baselines, remains limited.
+
+We examine these validation contrasts using two open datasets that carry contrasting types of dependence: a 195-day record of two biotrickling filters treating toluene with ethyl acetate or n-hexane \citep{Xue2024}, and a replicated factorial experiment on H$_2$S removal in a biochar biofilter that includes bed moisture as a factor \citep{Zarei2025}. Naive and statistical baselines, mechanistic models, ML regressors with and without process constraints, and mechanistic--ML hybrids are compared under random, grouped and forward-in-time validation (Fig.~\ref{fig:workflow}), complemented by an assessment of prediction intervals and a simulation study with known ground truth. Five questions are addressed:
+\begin{enumerate}
+\item[(RQ1)] How much does random splitting change the apparent error and model ranking when dependent observations are kept together?
+\item[(RQ2)] Which model classes generalise to unseen operating phases, reactors and factor levels, how does performance differ between interpolation and extrapolation, and does embedding process knowledge help?
+\item[(RQ3)] Do statistical time-series models, residual-learning hybrids or a mechanistic model with microbial adaptation forecast better than persistence?
+\item[(RQ4)] Does random splitting also make prediction intervals over-confident, and how does the inflation depend on replication and autocorrelation?
+\item[(RQ5)] Which validation practices follow for future biofilter studies?
+\end{enumerate}
+An exploratory extension examines siloxane removal in a third published study. The contribution is a like-for-like evaluation of simple, mechanistic and machine-learning models on two contrasting dependence structures, followed by a test of how predictor choice affects the temporal-holdout comparison.
+
+\begin{table}[ht]
+\centering
+\caption{Validation in related biofilter and environmental modelling studies.}
+\label{tab:literature}
+\footnotesize
+\begin{tabular}{p{0.19\linewidth}p{0.26\linewidth}p{0.43\linewidth}}
+\toprule
+Study & System and data & Validation and comparison \\
+\midrule
+\citet{Danaee2018} & n-hexane biofilter; 71 samples from five operating trajectories & ANFIS and mechanistic model; random 56/15 split across all trajectories \\
+\citet{Baziar2025} & n-hexane biofilter; 131 consecutive daily samples & Several ML models with SHAP; random 80/20 split \\
+\citet{Zarei2025} & H$_2$S biochar biofilter; 18 conditions in triplicate & MLR and SVR, genetic-algorithm optimisation; random 80/20 split \\
+\citet{Barbusinski2024} & Compact trickle-bed bioreactor (H$_2$S, VOCs) & Hybrid ML; tested on a second full-scale plant \\
+\citet{Uzma2025} & Drinking-water biofilters & Physics-guided ML; transfer from laboratory to full scale \\
+\citet{Zhu2023}; \citet{Cahyana2025} & Environmental ML; biochar ML (reviews) & Data leakage and splitting shortcomings described qualitatively \\
+\citet{Guignard2024} & Clustered environmental data (crop yield) & Expected leakage under random splitting derived and demonstrated; conclusions changed with the splitting strategy \\
+\citet{Wang2026} & Wastewater effluent quality (time series) & Persistence baseline; ML often not better than persistence \\
+\midrule
+This study & Two core datasets and an exploratory siloxane study & Random vs grouped vs forward validation; naive, mechanistic, ML and hybrid models on identical held-out data; block-bootstrap CIs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Fig1_study_workflow.pdf}
+\caption{Study workflow for task-matched evaluation of biofilter models, comparing validation schemes and model families, with exploratory extensions assessed separately.}
+\label{fig:workflow}
+\end{figure}
+
+% =====================================================================
+\section{Materials and methods}
+\label{sec:methods}
+
+\subsection{Datasets}
+\label{sec:data}
+
+Two open-access experimental datasets formed the core re-analysis; a third study was added exploratorily. No new experiments were performed. Datasets reporting only aggregated values (e.g. phase means) were excluded because they do not preserve the dependence structure. Each retained dataset contains the raw measurements and embodies a common source of dependence: repeated measurements in time (Dataset~A) and replicated experimental conditions (Dataset~B). Provenance and processing are summarised in Supplementary Table S3.
+
+\paragraph{Dataset A: toluene with a co-pollutant in biotrickling filters}
+Dataset~A is the supporting raw-data file of \citet{Xue2024}. Two biotrickling filters were operated in parallel at an EBRT of \SI{30}{\second} with a nearly constant toluene inlet concentration (\SIrange{1575}{1910}{\milli\gram\per\cubic\metre}; mean $\approx$ \SI{1650}{\milli\gram\per\cubic\metre}); reactor~A received ethyl acetate and reactor~B n-hexane as co-pollutant. Each reactor passed through four phases: toluene alone (phase~I, days 20--60) and toluene with the co-pollutant at approximately 850 (phase~II, days 65--105), 1750 (phase~III, days 110--150) and \SI{2800}{\milli\gram\per\cubic\metre} (phase~IV, days 155--195). Inlet and outlet concentrations of both compounds were reported every 5~days (36 samples per reactor, 72 in total). Removal efficiency was calculated as $\mathrm{RE} = 100\,(1 - C_{\mathrm{out}}/C_{\mathrm{in}})$ where needed. The supplied notebook starts from the cleaned concentration table and does not reproduce the original workbook-to-CSV transcription. Ethyl acetate outlet concentrations reported as zero (reactor~A, phase~II) were retained as recorded; the supplied analysis does not establish the detection limit. The prediction target was the toluene outlet concentration.
+
+\paragraph{Dataset B: H$_2$S removal in a biochar biofilter}
+Dataset~B is the public repository \citep{ZareiData2025} accompanying \citet{Zarei2025}. A PVC column (\SI{6}{\centi\metre} diameter, \SI{70}{\centi\metre} height) packed with grape-wood biochar treated H$_2$S-containing biogas in a full factorial design of bed moisture content (MC: 30, 70 and 90\,\%, wet basis), EBRT (20, 40 and \SI{60}{\second}) and inlet H$_2$S (97.5 and \SI{180}{ppmv}), each condition in triplicate. All 54 observations loaded from the deposited file (18 conditions) were used, with RE as the target. The source methods also refer to 81 runs; this re-analysis follows the deposited observations rather than inferring additional measurements. The pooled standard deviation within triplicates was 0.54 percentage points. Outlet concentrations were recorded in whole ppmv, making calculated RE discrete. This repeat variability provides a useful reference for prediction error, but not a guaranteed error floor for new conditions.
+
+
+\paragraph{Dataset C: siloxane removal in two biofilters}
+\label{sec:additional_data}
+Dataset~C is the \texttt{Fig.\ 2} worksheet accompanying the siloxane study of \citet{GonzalezCortes2024}, available as Mendeley Data version~1 \citep{SiloxaneData2026}. Two biofilters used woodchips/compost (WC) or perlite (PER) and received L3 (octamethyltrisiloxane) and D4 (octamethylcyclotetrasiloxane), with changes in toluene feeding. The supplied notebook reads 94 day--reactor records over source days 0--144 and eight stage labels. Retaining observed target RE and corresponding inlet loading gives 75 L3 records (39 PER, 36 WC) and 80 D4 records (38 PER, 42 WC). These are overlapping pollutant-specific subsets, not 155 independent experiments. Stage~VI has no eligible L3 or D4 target/loading pair. No missing target was imputed.
+
+
+
+\subsection{Models}
+\label{sec:models}
+
+\subsubsection{Naive and statistical baselines}
+The \emph{training mean} predicts the mean target of the training rows. For forecasting, \emph{persistence} predicts the last measured outlet concentration. Three univariate forecasts, fitted per reactor to its outlet history up to the forecast origin, complement persistence: a direct $h$-step autoregressive model, $\hat{y}_{t+h} = c + \phi\, y_t$, estimated by ordinary least squares on all pairs $(y_s, y_{s+h})$ of the history; simple exponential smoothing \citep{Hyndman2021}, with the smoothing constant chosen from $\{0.1, 0.2, \dots, 1.0\}$ by minimising the in-sample one-step absolute error; and the drift method, which extrapolates the mean change between the first and last observation of the history.
+
+\subsubsection{Mechanistic model for Dataset A}
+Toluene removal was represented as plug flow with first-order uptake slowed by competitive inhibition from the co-pollutant:
+\begin{equation}
+C_{\mathrm{out}} = C_{\mathrm{in}} \exp\!\left( - \frac{k_0\, \tau}{1 + C_{\mathrm{co}}/K_i} \right),
+\label{eq:mechA}
+\end{equation}
+where $\tau$ is the EBRT (\SI{30}{\second}), $C_{\mathrm{co}}$ the co-pollutant inlet concentration, $k_0$ the first-order rate constant without co-pollutant and $K_i$ the inhibition constant. Within every training fold and for each reactor, $k_0$ was estimated from the phase~I rows as the mean of $-\ln(C_{\mathrm{out}}/C_{\mathrm{in}})/\tau$, and $K_i$ by least squares on $\ln C_{\mathrm{out}}$ over the rows with co-pollutant (bounds \SIrange{10}{1e6}{\milli\gram\per\cubic\metre}). Missing phase~I or co-pollutant rows for the predicted reactor were replaced by those of the other reactor; without any co-pollutant rows, $K_i \to \infty$; when an inner training subset (Section~\ref{sec:metrics}) lacked phase~I rows, $k_0$ and $K_i$ were estimated jointly. Because the EBRT was fixed and the inlet concentration nearly constant, the kinetic order is not identifiable: for a given co-pollutant level, Eq.~\eqref{eq:mechA} reduces to a constant removal fraction. The first-order form is thus a parsimonious description of the co-pollutant effect rather than a claim about intrinsic kinetics; detailed biofilm models \citep[e.g.][]{Deshusses1995} would require unmeasured mass-transfer and biomass parameters.
+
+\subsubsection{Adaptive mechanistic model for Dataset A}
+To test whether an adaptation-inspired state improves descriptive fit and forecasting, a relative activity state $X(t)$ was added:
+\begin{align}
+C_{\mathrm{out}}(t) &= C_{\mathrm{in}}(t) \exp\!\left[ -k_0\, X(t)\, f\!\left(s(t)\right) \tau \right],
+\qquad f(s) = \frac{1 + e\, s}{1 + u\, s}, \label{eq:adapt1}\\
+X(t_n) &= X^{*}_n + \left( X(t_{n-1}) - X^{*}_n \right) \exp\!\left( -\frac{t_n - t_{n-1}}{T} \right), \label{eq:adapt2}\\
+X^{*}_n &= \max\!\left(1 + b\, s(t_n),\, 0.05\right), \label{eq:adapt3}
+\end{align}
+where $s = C_{\mathrm{co}}/1000$ (\si{\gram\per\cubic\metre}), $e \ge 0$ and $u \ge 0$ describe the immediate enhancement and inhibition by the co-pollutant, $b$ the long-term change in activity it induces, $T$ the adaptation time constant (d) and $X_0 = X(t_1)$ the initial activity. The six parameters were fitted per reactor by bounded least squares on $\ln C_{\mathrm{out}}$ ($k_0 \in [0.005, 0.5]$~\si{\per\second}, $e \in [0, 5]$, $u \in [0, 20]$, $b \in [-0.9, 3]$, $T \in [1, 300]$~d, $X_0 \in [0.2, 2]$) from six starting points, with a weak penalty ($0.3 \times [e, u, b]$ appended to the residual vector) that kept the co-pollutant terms at zero when the data carried no information about them.
+
+\subsubsection{Mechanistic model for Dataset B}
+H$_2$S removal was represented by plug flow with a first-order rate constant depending on moisture and inlet concentration:
+\begingroup
+\small
+\begin{equation}
+\mathrm{RE} = 100 \left[ 1 - \exp(-k\, \tau) \right], \qquad
+k = \exp(a + b\, m) \left( \frac{C_{\mathrm{in}}}{180} \right)^{e}, \qquad
+m = \frac{\mathrm{MC} - 60}{30},
+\label{eq:mechB}
+\end{equation}
+\endgroup
+with $(a, b, e)$ fitted by least squares on the training rows. The dependence of $\ln k$ on moisture was kept linear to reduce parameter ambiguity when only two moisture levels remain for training.
+
+\subsubsection{Machine-learning models}
+Dataset~A inputs were the toluene and co-pollutant inlet concentrations, two co-pollutant indicators and the days since the start of the current phase; no measured outlet value was used. Temperature, pH, bed moisture and pressure drop were not reported, so the mechanistic and data-driven models shared the same limited information. Four regressors were compared: ridge regression ($\alpha = 1$), support vector regression with a radial basis function kernel (SVR-RBF; $C = 3$, $\varepsilon = 0.05$), random forest (300 trees, minimum leaf size 3) and gradient-boosted trees (XGBoost; 300 trees, depth 2, learning rate 0.05, subsample 0.8), with ridge and SVR inputs and target standardised on training-fold statistics. Dataset~B inputs were MC, EBRT and inlet H$_2$S, and three regressors were compared: the full quadratic regression with two-factor interactions of the original study (MLR), SVR-RBF ($C = 100$, $\varepsilon = 0.05$) and SVR with a third-degree polynomial kernel (SVR-poly3; $C = 10$, $\varepsilon = 0.05$), a comparison model for the polynomial-kernel approach of \citet{Zarei2025}. These epsilon-insensitive SVR implementations are not exact reimplementations of the original MATLAB least-squares SVM. To test whether prior process knowledge improves generalisation \citep{Karpatne2017}, Dataset~B was also modelled with XGBoost (Dataset~A hyperparameters) with and without a monotonicity constraint forcing the predicted RE to be non-decreasing in EBRT.
+
+The main analysis used fixed hyperparameters; the notebook does not document when these settings were chosen relative to inspection of the data. As a robustness check, the original ML model set was re-evaluated with nested tuning: a grid search (Supplementary Table S2) inside each outer training set, scored by random 5-fold inner validation for random outer schemes, reactor--phase groups for both grouped Dataset~A schemes, five condition-grouped folds for condition-out validation, and leave-one-level-out folds for Dataset~B factor-level tests. The test fold was never used for selection.
+
+\subsubsection{Hybrid models}
+Hybrids add a data-driven correction to a mechanistic prediction. For forecasting Dataset~A, the residual $r = C_{\mathrm{out}} - C_{\mathrm{mech}}$ of Eq.~\eqref{eq:mechA} was corrected by (i) the most recent known residual, $\hat{C} = C_{\mathrm{mech}}(t) + r(t_{\mathrm{last}})$, or (ii, iii) a residual predicted by ridge regression or XGBoost from the previous residual, the current and previous co-pollutant concentrations, a phase-change indicator, the days in the phase and the co-pollutant indicators. The adaptive model was corrected multiplicatively, $\hat{C} = C_{\mathrm{adapt}}(t)\, C_{\mathrm{out}}(t_{\mathrm{last}}) / C_{\mathrm{adapt}}(t_{\mathrm{last}})$, which keeps predictions positive. For comparison, ridge regression and XGBoost also forecast the outlet concentration directly from the same inputs plus the previous measured outlet concentration. For Dataset~B, a Gaussian process \citep{Rasmussen2006} modelled the residual of Eq.~\eqref{eq:mechB}: $\widehat{\mathrm{RE}} = \mathrm{RE}_{\mathrm{phys}}(\mathbf{x}) + g(\mathbf{x})$, where $g$ is a zero-mean Gaussian process on standardised inputs with a constant $\times$ anisotropic squared-exponential kernel plus white noise, whose hyperparameters maximise the marginal likelihood on the training fold. With the chosen kernel, the residual correction is expected to diminish far from the training data, although the rate depends on fitted length scales.
+
+\subsection{Validation schemes}
+\label{sec:validation}
+
+Each model was evaluated under the random splitting typical of the literature and under grouped or time-ordered schemes that keep dependent observations together (Table~\ref{tab:schemes}; Fig.~\ref{fig:validation_designs}). In every scheme, fitted numerical parameters, including the mechanistic ones, were estimated from the training rows only; this does not imply that model structures were chosen before inspecting the full data.
+
+\begin{table}[ht]
+\centering
+\caption{Holdout schemes and the prediction tasks they represent.}
+\label{tab:schemes}
+\small
+\begin{tabular}{p{0.12\linewidth}p{0.30\linewidth}p{0.48\linewidth}}
+\toprule
+Dataset & Scheme & What is held out \\
+\midrule
+A & Random 5-fold ($\times$5 seeds) & Random 20\,\% of samples; neighbouring days fall in training and test \\
+A & Leave-one-phase-out (8 folds) & One complete (reactor, phase) block \\
+A & Cross-reactor (2 folds) & One complete reactor, i.e. a co-pollutant never seen in training \\
+A & Forward forecasting & From day 40 onward, each sampling day is predicted from all earlier data (expanding window); 64 forecasts, 5~days ahead \\
+\midrule
+B & Random 80/20 ($\times$20 repeats) & Random 20\,\% of observations, as in \citet{Zarei2025}; replicates fall in training and test \\
+B & Leave-one-condition-out (18 folds) & All three replicates of one condition \\
+B & Leave-one-MC-level-out (3 folds) & All observations at one moisture level \\
+B & Leave-one-EBRT-level-out (3 folds) & All observations at one EBRT level \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Fig2_validation_designs.pdf}
+\caption{Validation designs: (a) phase holdout, (b) condition holdout, (c) forward forecasting and (d) day-grouped versus temporal evaluation. Symbols illustrate splits, not measured results.}
+\label{fig:validation_designs}
+\end{figure}
+
+
+Leave-one-phase-out validation tests generalisation to an unrepresented operating phase; because it uses later phases to predict earlier ones, it is not a forecasting test, which was therefore run separately with strictly forward splits and repeated for first target days 40--100 and horizons of 5, 10 and 15~days (12 settings). Since reactor and co-pollutant are confounded, cross-reactor validation measures transfer to a new co-pollutant system rather than to a replicate reactor. In Dataset~B, predicting a withheld middle level (MC = 70\,\%, EBRT = \SI{40}{\second}) is an interpolation and predicting an edge level an extrapolation; results are reported per withheld level.
+
+\subsection{Statistical evaluation}
+\label{sec:metrics}
+
+\paragraph{Units of independence and metrics}
+Dataset~A contains 72 samples but only two reactors and eight (reactor, phase) blocks; Dataset~B contains 54 observations but 18 conditions and three levels per factor. Uncertainty was assessed by resampling reactor--phase blocks for Dataset~A and conditions for Dataset~B. These are working resampling units: successive phases in the same reactor need not be independent. This does not supply independent replication of reactors or factor levels. Prediction bias was defined as the mean of predicted minus observed target values. The primary metric was the MAE for Dataset~A (\si{\milli\gram\per\cubic\metre}) and the RMSE for Dataset~B (percentage points, as in the original study); mean bias and
+\begin{equation}
+R^2 = 1 - \frac{\sum_i (y_i - \hat{y}_i)^2}{\sum_i (y_i - \bar{y})^2}
+\end{equation}
+were also computed on held-out predictions pooled over folds (averaged over repetitions for random schemes), with $\bar{y}$ the mean of the pooled held-out observations. Negative $R^2$ indicates greater squared error than predicting that held-out mean; this diagnostic is distinct from the training-mean baseline. Error differences in target units serve as effect sizes; for Dataset~A, \SI{100}{\milli\gram\per\cubic\metre} corresponds to about 6 percentage points of RE at the mean inlet concentration. The \emph{inflation ratio} is a model's error under a grouped scheme divided by its mean error under random splitting; its range over individual repetitions is given in Supplementary Table S5. Reported error differences were computed before rounding and may differ from differences of rounded table entries. Forecast skill relative to persistence is $1 - \mathrm{MAE}_{\mathrm{model}} / \mathrm{MAE}_{\mathrm{persistence}}$.
+
+\paragraph{Model comparison}
+Paired held-out errors were compared with a block bootstrap \citep{Kunsch1989} that resampled (reactor, phase) blocks (Dataset~A) or conditions (Dataset~B) with replacement 5000 times; the 2.5th and 97.5th percentiles of the recomputed MAE or RMSE difference formed the 95\,\% confidence interval, and a difference is described as \emph{clear within this bootstrap analysis} when the interval excludes zero. These percentile intervals are descriptive rather than formal hypothesis tests. With eight reactor--phase blocks in Dataset~A, two reactors in cross-reactor validation and three held-out levels in factor-level validation, they may be unstable or too narrow for inference beyond the observed reactors or levels. In particular, condition-level resampling does not create additional independent moisture or EBRT levels. The principal reported comparisons were each model against the training mean and the mechanistic model under grouped schemes, and each forecast against persistence. All comparisons are interpreted descriptively; no multiplicity adjustment was made.
+
+\paragraph{Prediction intervals}
+Nominal 90\,\% intervals were constructed from the empirical quantile of absolute out-of-fold residuals \citep{Vovk2005, Lei2018}. This is cross-validated residual calibration, not the CV+ interval construction of \citet{Barber2021}. Within each outer training set, the half-width was the $\lceil (n+1)(1-\alpha) \rceil$-th smallest of the $n$ absolute out-of-fold residuals of an inner cross-validation ($\alpha = 0.1$). The inner cross-validation was either random (5-fold) or grouped by reactor--phase block for every Dataset~A outer scheme, and by condition, MC or EBRT for the corresponding Dataset~B schemes (condition for random outer splits). The Dataset~A cross-reactor analysis therefore did not use reactor-grouped calibration. Empirical coverage and mean width were recorded for the mechanistic model, SVR-RBF and XGBoost (Dataset~A) and for the physics model, SVR-RBF and SVR-poly3 (Dataset~B). Because grouped observations are not exchangeable as individual rows, nominal coverage is a target rather than a finite-sample guarantee under these schemes.
+
+\paragraph{Analysis plan}
+The notebook records a fixed-hyperparameter core comparison followed by nested tuning, forecast sensitivity, statistical forecasts, constrained and Gaussian-process learners, interval calibration, simulations and the siloxane extension. It does not contain a dated analysis protocol, so these comparisons are treated as exploratory. The adaptive model was motivated by residuals from the full Dataset~A fit; its in-sample description is therefore distinguished from training-only forward evaluation. The reported forward evaluation does not remove the possibility of optimism from choosing the model structure after inspecting the full record.
+
+\subsection{Simulation study}
+\label{sec:sim_methods}
+
+Because two datasets cannot establish how general the inflation is, synthetic data with a known generating process were analysed following recommended practice for simulation studies \citep{Morris2019}. (a) A factorial design with the levels of Dataset~B was simulated as $\mathrm{RE} = 100\,[1 - \exp(-k\tau)] + u_c + \varepsilon$, with $k = \exp(-2.6 - 0.4\,m - 0.3\,m^2)\,(C_{\mathrm{in}}/180)^{0.2}$, so that Eq.~\eqref{eq:mechB}, which is linear in $m$, is deliberately misspecified; $u_c \sim N(0, 1.5^2)$ is a deviation shared by all replicates of condition $c$ and $\varepsilon \sim N(0, 0.5^2)$ the replicate noise. Designs with 1, 2, 3 and 5 replicates per condition were generated, and the inflation ratio was computed as the leave-one-condition-out RMSE over the mean RMSE of five random 80/20 splits for SVR-RBF, random forest (100 trees) and Eq.~\eqref{eq:mechB}. (b) Phased time series with the structure of Dataset~A (two reactors, four phases, nine samples per phase) were simulated as $C_{\mathrm{out}} = C_{\mathrm{in}} \exp[-0.052\,\tau/(1 + C_{\mathrm{co}}/3000)]\, \exp(\delta_p + e_t)$, with $C_{\mathrm{in}} \sim N(1650, 60^2)$, an unexplained phase response $\delta_p \sim N(0, 0.3^2)$ in phases II--IV ($\delta_p = 0$ in phase~I) and AR(1) noise $e_t$, initialised at zero, with stationary standard deviation 0.15 and lag-1 autocorrelation $\phi \in \{0, 0.5, 0.8, 0.95\}$. With the inlet toluene and co-pollutant concentrations and the days in the phase as inputs, the inflation ratio was computed as the leave-one-phase-out MAE over the mean random 5-fold MAE for random forest, XGBoost and Eq.~\eqref{eq:mechA} fitted by joint least squares. Each setting was simulated 30 times; medians and 10th--90th percentiles are reported. Monte Carlo standard errors were not estimated, so small differences between settings should not be overinterpreted.
+
+
+\subsection{Exploratory extension to siloxane removal}
+\label{sec:extension_methods}
+For Dataset~C, two feature sets were evaluated: the target compound's inlet loading alone (minimal), and that loading plus the other siloxane loading, toluene loading, EBRT and reactor/packing indicator (operational). Day and stage served as splitting/protocol keys and were excluded as predictors. No outlet, RE of another compound or elimination capacity was supplied as a predictor. The notebook assigned EBRT from the reported operating protocol (19~min in stage~I and 37~min subsequently). Missing toluene loadings were replaced by zero only in stages designated as no-feed (I, II, VII and VIII); other missing numerical predictors were median-imputed within training folds. All eligible L3 rows had complete operational loadings except one missing other-siloxane loading; for D4, six other-siloxane loadings were missing. The source operating schedule supports these stage-based assignments \citep{GonzalezCortes2024}; workbook labels were retained without redefining boundary dates.
+
+Ridge, SVR-RBF, random forest and XGBoost were fitted with training-fold median imputation and standardisation of numeric predictors; the packing indicator was one-hot encoded with unknown categories ignored. Targets remained in RE percentage points. Hyperparameters were selected within each outer training set using up to three expanding, unique-day validation windows (approximate cut positions 45, 60 and 75\,\% of its observed days), minimising mean validation MAE. The grids were ridge $\alpha\in\{0.1,1,10,100\}$; SVR $C\in\{0.3,3,30\}$ and $\varepsilon\in\{0.05,0.2\}$; forest minimum leaf size $\{2,5,10\}$ (200 trees); and XGBoost depth $\{1,2\}$ and minimum child weight $\{1,3\}$ (200 trees, learning rate 0.05, subsample 0.8). Defaults were retained when fewer than two feasible inner folds were available. The inner scheme remained time-ordered for all outer tasks; it was not a matched leave-stage- or leave-reactor-out tuning scheme.
+
+The mixed-time comparator used deterministic five-fold \texttt{GroupKFold} by day, keeping simultaneous reactor records together. It is not a shuffled random split. Its MAE was calculated from pooled out-of-fold predictions. Time-ordered holdouts fitted once to days strictly before 94, 108 or 124 and tested on all later eligible observations; these are conditional predictions using reported test-day inputs, not fixed-horizon recursive forecasts. Complete stage and reactor holdouts were also computed in the notebook. The main quantitative comparison reports the five-fold and day-108 summary; temporal-cutoff sensitivity is reported separately. Complete stage and reactor results are retained in the accompanying CSV files. The two reported splitting designs are illustrated in Fig.~\ref{fig:validation_designs}d. 
+
+Training-mean and training-median predictions used identical holdouts. MAE, RMSE and mean signed error were computed separately by pollutant and feature set; no additional confidence intervals or significance tests were available for this extension. The day-108 cut leaves 33/42 L3 and 35/45 D4 training/test records. Complete metrics for the three temporal cutoffs are supplied in Supplementary Table S11. Ratios between mixed-time and temporal errors describe different test distributions and training sizes, not an identified causal effect of leakage. Moreover, with one reactor per packing material, reactor transfer is confounded with packing; ignoring an unseen category does not identify its effect.
+
+
+
+\subsection{Software and reproducibility}
+\label{sec:software}
+
+The reported run used Python 3.13.16 using NumPy, pandas, SciPy \citep{Virtanen2020}, scikit-learn \citep{Pedregosa2011}, XGBoost \citep{Chen2016}, matplotlib and openpyxl. The supplied execution record contains 23 sequentially executed code cells with no recorded errors. The clean notebook has identical code-cell sources with execution outputs removed. Package versions, input hashes and output hashes are supplied in \texttt{requirements.txt} and the run manifests. The recorded versions include NumPy 2.1.3, SciPy 1.16.3, scikit-learn 1.6.1 and XGBoost 3.4.1. Dataset~A requires \texttt{toluene\_cofeed\_clean.csv}, Dataset~B requires \texttt{DataSet.xlsx}, and Dataset~C requires the original siloxane workbook. These input files are referenced by the code but are not embedded in the notebook.
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Where the mechanistic model fails}
+\label{sec:res_mech}
+
+Fitted to all of Dataset~A, Eq.~\eqref{eq:mechA} gave nearly identical rate constants for the two reactors ($k_0 = 0.0525$ and \SI{0.0514}{\per\second}) and reproduced phase~I with a mean observed-minus-fitted residual of about \SI{+10}{\milli\gram\per\cubic\metre} (Fig.~\ref{fig:mech}); the two phase~I fits are similar, without establishing independent experimental replication. Across the leave-one-phase-out folds, $k_0$ stayed within 0.0514--\SI{0.0525}{\per\second}, whereas $K_i$ ranged from about 1800 to \SI{21600}{\milli\gram\per\cubic\metre} (Supplementary Table S4a), indicating that a single competitive-inhibition term cannot describe all phases consistently. Here residuals are observed minus fitted concentration; the prediction-bias metrics elsewhere use predicted minus observed. Once a co-pollutant was introduced, residuals became large and phase-specific in sign. In reactor~A, toluene removal rose to 94.8\,\% in phase~II (predicted 75.3\,\%; mean residual \SI{-322}{\milli\gram\per\cubic\metre}) and collapsed to 43.5\,\% in phase~III (predicted 71.4\,\%; mean residual \SI{+458}{\milli\gram\per\cubic\metre}). In reactor~B, the first n-hexane exposure reduced removal to 48.1\,\% (predicted 71.8\,\%), followed by partial recovery and under-prediction of removal in phase~IV (mean residual \SI{-170}{\milli\gram\per\cubic\metre}). Removal also improved during phase~I, from about 66 to 85\,\%, which a steady-state model cannot represent. These residual patterns are compatible with co-substrate enhancement, history dependence and adaptation, but do not identify those mechanisms. Residual learning targets the patterns left unexplained by the static model. The question is whether it can be \emph{predicted} for unseen conditions rather than described in hindsight.
+
+\begin{figure}[ht]
+\centering
+\safefig{Fig2_A_mechanistic_trajectories}
+\caption{Dataset~A: observed toluene outlet concentrations and fitted inhibition-model trajectories across phases I--IV.}
+\label{fig:mech}
+\end{figure}
+
+\subsection{Errors and rankings under random and grouped holdouts}
+\label{sec:res_random}
+
+Under random 5-fold splitting of Dataset~A, the flexible regressors had lower errors than the training mean; ridge and the mechanistic model also had slightly lower MAEs, although their $R^2$ values were close to zero (Table~\ref{tab:resA}, Fig.~\ref{fig:random}a). Individual seeds suggested even higher accuracy ($R^2$ 0.41--0.80 for XGBoost and 0.46--0.70 for SVR-RBF; Supplementary Table S5). When whole phases were withheld, every model obtained a negative $R^2$ and none improved on the training mean (MAE \SI{259}{\milli\gram\per\cubic\metre}, about 16 percentage points of RE); the ML errors rose 1.8- to 3.2-fold, against about 11\,\% for the training mean. With only eight blocks, all confidence intervals of these differences included zero: no model showed a clear advantage over the naive baseline in these comparisons, and the intervals also did not establish that the ML models were worse. A leave-one-block sensitivity check did not alter this finding (Supplementary Table S6). The hardest block was phase~II of reactor~A (MAE $\geq$ \SI{484}{\milli\gram\per\cubic\metre} for every model), where ethyl acetate enhanced toluene removal, an effect absent from all training blocks.
+
+Withholding an entire reactor confronted the models with an unseen co-pollutant. The mechanistic model had the lowest observed MAE; random forest and XGBoost were each \SI{144}{\milli\gram\per\cubic\metre} higher (95\,\% block-bootstrap intervals 63--228 and 31--257, respectively). Thus, their advantage under random splitting did not carry over to this two-reactor test.
+
+\begin{table}[ht]
+\centering
+\caption{Dataset~A: held-out toluene outlet predictions. MAE is in \si{\milli\gram\per\cubic\metre}.}
+\label{tab:resA}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Random 5-fold} & \multicolumn{2}{c}{Leave-one-phase-out} & \multicolumn{2}{c}{Cross-reactor} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Model & MAE & $R^2$ & MAE & $R^2$ & MAE & $R^2$ \\
+\midrule
+Training mean & 233 & -0.03 & 259 & -0.28 & 228 & -0.02 \\
+Mechanistic (Eq.~\ref{eq:mechA}) & 225 & -0.01 & 298 & -0.69 & 191 & 0.12 \\
+Ridge & 215 & 0.02 & 380 & -2.16 & 390 & -2.27 \\
+SVR-RBF & 123 & 0.57 & 365 & -1.99 & 220 & -0.09 \\
+Random forest & 128 & 0.51 & 326 & -1.53 & 336 & -1.12 \\
+XGBoost & 102 & 0.64 & 328 & -2.10 & 335 & -1.54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dataset~B showed the same effect through replication. Under repeated random 80/20 splits, the mean $R^2$ values of SVR-RBF and SVR-poly3 were 0.991 and 0.987, respectively (Table~\ref{tab:resB}), comparable to the high accuracy reported by \citet{Zarei2025}. Their RMSEs were within a factor of two of the pooled repeat standard deviation. Random splitting usually leaves another replicate of a test condition in training, allowing prediction at already represented conditions; this does not demonstrate transfer to new conditions. Individual splits gave RMSE of 0.49--2.06 points for SVR-RBF (Supplementary Table S5). Withholding all replicates of a condition, a moisture level or an EBRT level raised the SVR-RBF error 4.2-, 10.6- and 14.8-fold, respectively (4- to 25-fold against individual splits; Fig.~\ref{fig:random}b). The first-order model was the least accurate under random splitting but changed little across schemes (inflation ratio 1.0--2.0): its relatively stable errors are consistent with limited model flexibility.
+
+\begin{table}[ht]
+\centering
+\caption{Dataset~B: prediction of removal efficiency; RMSE is in percentage points.}
+\label{tab:resB}
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Random 80/20} & \multicolumn{2}{c}{Condition out} & \multicolumn{2}{c}{MC level out} & \multicolumn{2}{c}{EBRT level out} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Model & RMSE & $R^2$ & RMSE & $R^2$ & RMSE & $R^2$ & RMSE & $R^2$ \\
+\midrule
+Training mean & 10.84 & $-0.11$ & 10.56 & $-0.12$ & 11.09 & $-0.24$ & 12.86 & $-0.66$ \\
+Mechanistic (Eq.~\ref{eq:mechB}) & 4.54 & 0.78 & 4.84 & 0.76 & 4.60 & 0.79 & 9.07 & 0.17 \\
+MLR (quadratic) & 2.38 & 0.94 & 3.80 & 0.86 & 3.35 & 0.89 & 10.75 & $-0.16$ \\
+SVR-RBF & 0.81 & 0.99 & 3.38 & 0.89 & 8.62 & 0.25 & 12.02 & $-0.45$ \\
+SVR-poly3 & 1.00 & 0.99 & 2.20 & 0.95 & 12.89 & $-0.67$ & 13.19 & $-0.75$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\safefig{Fig3_random_vs_honest_both}
+\caption{Random and grouped validation errors: (a) Dataset~A, MAE; (b) Dataset~B, RMSE (logarithmic scale).}
+\label{fig:random}
+\end{figure}
+
+In both datasets, random splitting changed which model looked best, not only how good it looked: in the main analysis, the model with the lowest random-split error was never the most reliable under grouped validation (for an exception among the additional learners, see Section~\ref{sec:res_constrained}).
+
+\subsection{Interpolation versus extrapolation}
+\label{sec:res_extrap}
+
+Within the original model set for Dataset~B, SVR-poly3 had the lowest error when a condition was withheld but its factor levels remained in training, and its advantage over the mechanistic model was clear within the bootstrap analysis ($-2.65$ points; 95\,\% CI $-3.73$ to $-1.49$). This condition-out task retains the individual factor levels in training; it provides evidence for prediction of withheld combinations within this design, including combinations at its boundaries.
+
+Withholding an entire factor level gave a different ranking (Fig.~\ref{fig:levels}). At the middle moisture level (interpolation), all models except the training mean achieved MAE $\leq 3.2$ points. At 30\,\% moisture (extrapolation), SVR-poly3 and SVR-RBF reached MAE of 18.0 and 11.5 points, against 4.0 for the quadratic MLR and 5.6 for the mechanistic model; over the three moisture folds, both SVR models were clearly worse than the mechanistic model ($+4.0$ and $+8.3$ points; 95\,\% CI 1.6--6.3 and 1.4--13.8). Extrapolation to the shortest EBRT was poor across models: at \SI{20}{\second}, MAE ranged from 11 to 16 points, without clear differences in the bootstrap comparisons. The mechanistic parameters illustrate this instability (Supplementary Table S4c): stable across moisture folds, the moisture coefficient shifted from $-0.38$ to $-0.07$ when the \SI{20}{\second} level was withheld, consistent with weak extrapolation from the two retained residence times.
+
+\begin{figure}[ht]
+\centering
+\safefig{Fig6_B_error_by_level}
+\caption{Dataset~B: MAE when each moisture or EBRT level is withheld; middle levels test interpolation.}
+\label{fig:levels}
+\end{figure}
+
+This distinction matters for optimisation. A genetic algorithm applied to the original SVR model proposed optima at 27--\SI{58}{\second} EBRT and 30--77\,\% moisture with predicted RE of 90.6--95.1\,\% \citep{Zarei2025}. The proposed range includes EBRTs within the tested 20--60~s interval and moisture values within the tested 30--90\,\% interval. The aggregate grouped-validation errors do not provide local uncertainty at each proposed optimum or account for selection by optimisation. These settings should therefore be treated as hypotheses requiring experimental confirmation.
+
+\subsection{Robustness to hyperparameter tuning}
+\label{sec:tuning}
+
+The tested tuning grids did not remove the grouped-validation failures (Table~\ref{tab:tuning}). Under random splitting of Dataset~A, tuning lowered the SVR-RBF error from 123 to \SI{71}{\milli\gram\per\cubic\metre} ($R^2$ rose from 0.57 to 0.86), but this improvement did not generalise to grouped holdouts. Under leave-one-phase-out validation, no tuned model differed clearly from the mechanistic model, and the best (SVR-RBF) was only marginally below the training mean. Under cross-reactor validation, tuned random forest and XGBoost remained clearly worse than the mechanistic model ($+58$ and \SI{+120}{\milli\gram\per\cubic\metre}; 95\,\% CI 24--94 and 45--190). Tuned inflation ratios on Dataset~A (1.6--4.1 for leave-one-phase-out, 1.1--3.6 for cross-reactor) resembled those of the fixed models.
+
+On Dataset~B, all tuned regressors outperformed the mechanistic model in the condition-out comparison ($-2.2$ to $-2.4$ points), but tuning improved on the fixed settings for only two of the three regressors. Factor-level extrapolation remained difficult. With a withheld moisture level, all tuned regressors were clearly worse than the mechanistic model ($+4.1$ to $+6.1$ points), and the tuned regression model fell well behind the fixed quadratic one, because an inner loop with two training levels cannot identify which structure extrapolates to a third. Tuned inflation ratios were 2.5--3.2 (condition-out) and 8.9--15.6 (level-out). Thus, nested tuning affected error estimates without reversing the main grouped-split comparisons.
+
+\begin{table}[ht]
+\centering
+\caption{Fixed versus nested-tuned model errors. Dataset~A: MAE in \si{\milli\gram\per\cubic\metre}; Dataset~B: RMSE in percentage points.}
+\label{tab:tuning}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textit{Dataset A (toluene outlet, MAE)}}\\
+Model & Random 5-fold & Phase-out & Cross-reactor & \\
+\midrule
+Ridge & 215 / 217 & 380 / 340 & 390 / 229 &  \\
+SVR-RBF & 123 / 71 & 365 / 255 & 220 / 221 &  \\
+Random forest & 128 / 96 & 326 / 287 & 336 / 250 &  \\
+XGBoost & 102 / 86 & 328 / 350 & 335 / 311 &  \\
+\midrule\multicolumn{5}{@{}l}{\textit{Dataset B (H$_2$S removal efficiency, RMSE)}} \\
+Model & Random 80/20 & Condition-out & MC-level-out & EBRT-level-out \\
+\midrule
+MLR (degree tuned) & 2.38 / 0.98 & 3.80 / 2.41 & 3.35 / 8.74 & 10.75 / 10.75 \\
+SVR-RBF & 0.81 / 0.81 & 3.38 / 2.59 & 8.62 / 10.29 & 12.02 / 12.58 \\
+SVR-poly & 1.00 / 1.00 & 2.20 / 2.61 & 12.89 / 10.67 & 13.19 / 11.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Process-informed learning and extrapolation}
+\label{sec:res_constrained}
+
+A monotonicity constraint did not repair extrapolation (Table~\ref{tab:constrained}): it left the XGBoost error at a withheld EBRT level unchanged, changed it little at a withheld moisture level and increased it under condition-out validation. With other inputs fixed, axis-aligned regression trees remain constant beyond the training range of a feature, so a constraint can order its predictions within that range but cannot produce the lower removal expected at an untested, shorter residence time.
+
+For the monotone learner, the moisture-level-out RMSE difference from the physics model was +3.57 points (95\,\% descriptive bootstrap interval 0.01--6.90); the lower endpoint is close to zero.
+
+Embedding the physics model was more effective. With a withheld condition, the physics + Gaussian-process hybrid had the lowest observed RMSE among the evaluated Dataset~B learners and clearly better than the physics model ($-3.28$ points; 95\,\% CI $-4.48$ to $-1.99$). With a withheld moisture level it was also clearly better than the physics model ($-0.73$; 95\,\% CI $-1.49$ to $-0.31$), mainly at 70 and 90\,\% moisture (MAE 1.28 and 1.50 points), whereas at 30\,\% (5.32) it remained less accurate than the fixed quadratic MLR (4.0), which also kept the lowest RMSE for this scheme (Supplementary Table S8). With an EBRT level withheld, the hybrid and physics model had the same reported RMSE (9.07 points). In this test the residual correction did not improve extrapolation beyond the mechanistic core. Its error was no higher than that of the physics model in the evaluated schemes, and its RMSE was 4.5--4.8 points below unconstrained XGBoost in the two level-out tests.
+
+The hybrid also had the lowest random-split RMSE (0.79), yet its grouped-to-random error ratios were 2.0, 4.9 and 11.5. The inflation ratio measures the difference between validation tasks; it is not a direct measure of model quality. Nor could the random split have singled out the hybrid: SVR-RBF had almost the same random-split error but a 2.2-fold larger error at a withheld moisture level.
+
+
+\begin{table}[ht]
+\centering
+\caption{Dataset~B: prediction RMSE for constrained and physics-informed learners (percentage points).}
+\label{tab:constrained}
+\small
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Model & Random 80/20 & Condition out & MC level out & EBRT level out \\
+\midrule
+Physics (Eq.~\ref{eq:mechB}) & 4.54 & 4.84 & 4.60 & 9.07 \\
+MLR (quadratic) & 2.38 & 3.80 & 3.35 & 10.75 \\
+XGBoost (unconstrained) & 0.90 & 1.70 & 8.38 & 13.90 \\
+XGBoost (monotone in EBRT) & 1.50 & 2.98 & 8.17 & 13.95 \\
+Physics + Gaussian-process residual & 0.79 & 1.56 & 3.87 & 9.07 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+
+
+\subsection{Forecasting against simple baselines}
+\label{sec:res_forecast}
+
+In 64 strictly forward 5-day-ahead forecasts on Dataset~A, persistence had the lowest error of all models in the main analysis (MAE \SI{78}{\milli\gram\per\cubic\metre}, about 5 percentage points of RE; Table~\ref{tab:forecast}, Fig.~\ref{fig:forecast}). The simplest hybrid, mechanistic prediction plus the last residual, came closest ($+9$; 95\,\% CI 1--18). Learned residual corrections and direct ML forecasts with a lagged input were less accurate, and the mechanistic model alone, which uses no recent measurement, was the least accurate.
+
+Forecast errors were largest for the six predictions immediately after a phase change (MAE 317--468, compared with 53--91 within phases for models using recent measurements). None captured the magnitude, or in reactor~A the direction, of the step response. The training histories contained no example of each reactor's response to the new co-pollutant level. Within phases the reactors changed slowly and the last measurement was the best predictor. The error reduction of the last-residual hybrid relative to the mechanistic model (87 vs 276) is consistent with the value of recent outlet measurements; no ablation isolated the contribution of its mechanistic part. Persistence was competitive at the 5-day sampling interval, in line with the importance of recent observations in wastewater forecasting \citep{Wang2026}.
+
+The ranking was insensitive to the start day and horizon (Supplementary Table S1 and Fig.~S1). Among the models of the main analysis, persistence had the lowest MAE in all 12 settings (73--\SI{172}{\milli\gram\per\cubic\metre}); the mechanistic + last-residual hybrid ranked second but was clearly worse in every setting ($+9$ to $+28$), as was direct XGBoost ($+23$ to $+64$). The adaptive hybrid was never better ($+17$ to $+90$) and clearly worse in six settings; 15~days ahead its MAE reached 234--252, against 146--172 for persistence, as errors in the fitted activity dynamics accumulate. Inlet concentrations at the target day were treated as known, which favours the model-based forecasts.
+
+Statistical forecasts provided a small additional gain (Supplementary Table S7). Exponential smoothing undercut persistence in all 12 settings by 1--\SI{4}{\milli\gram\per\cubic\metre} (less than 0.25 percentage points of RE), clearly in only two; it combines the observed history with exponentially decreasing weights. The direct AR(1) model was never clearly different from persistence but less accurate in every setting (81--\SI{266}{\milli\gram\per\cubic\metre}), and drift was clearly worse in 10 of 12 settings. All competitive forecasts thus rested on the most recent measurements.
+
+\begin{table}[ht]
+\centering
+\caption{Dataset~A: five-day-ahead forecast MAE (\si{\milli\gram\per\cubic\metre}); differences and block-bootstrap intervals are relative to persistence.}
+\label{tab:forecast}
+\footnotesize
+\begin{tabular}{p{0.30\linewidth}rrrl}
+\toprule
+ & \multicolumn{3}{c}{MAE} & \\
+\cmidrule(lr){2-4}
+Model & All & Phase change & Within phase & $\Delta$MAE [95\,\% CI] \\
+\midrule
+Persistence & 78 & 317 & 53 & -- \\
+Hybrid: mechanistic + last residual & 87 & 382 & 56 & $+9$ [1, 18] \\
+Hybrid: adaptive + last residual & 95 & 376 & 65 & $+17$ [0, 35] \\
+Direct XGBoost (with lag) & 101 & 370 & 73 & $+23$ [4, 43] \\
+Hybrid: mechanistic + ridge residual & 118 & 427 & 86 & $+41$ [19, 60] \\
+Direct ridge (with lag) & 120 & 400 & 91 & $+43$ [18, 66] \\
+Hybrid: mechanistic + XGBoost residual & 127 & 468 & 91 & $+49$ [18, 76] \\
+Adaptive mechanistic & 190 & 399 & 168 & $+112$ [31, 205] \\
+Mechanistic & 276 & 401 & 263 & $+198$ [103, 287] \\
+\midrule\multicolumn{5}{@{}l}{\textit{Statistical benchmarks}} \\
+Exponential smoothing & 76 & -- & -- & $-1$ [-5, 2] \\
+Drift & 84 & -- & -- & $+6$ [2, 11] \\
+AR(1), direct & 93 & -- & -- & $+15$ [-2, 37] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\safefig{Fig4_A_forecasts}
+\caption{Dataset~A: forward forecasts from persistence and the two leading hybrid models.}
+\label{fig:forecast}
+\end{figure}
+
+\subsection{Explaining is not predicting: the adaptive model}
+\label{sec:res_adaptive}
+
+Adding a microbial activity state (Eqs.~\ref{eq:adapt1}--\ref{eq:adapt3}) improved the description of Dataset~A when fitted to all data (Fig.~\ref{fig:adaptive}). For reactor~B, the MAE fell from 177 to \SI{103}{\milli\gram\per\cubic\metre} ($-42$\,\%), as the model reproduced the shock of the first n-hexane exposure and the subsequent recovery, although its time constant reached the upper bound ($T = 300$~d) and is not identified. For reactor~A the gain was smaller (255 to 221): a single slow state cannot combine enhancement at low and inhibition at high ethyl acetate concentrations, and the model missed the partial recovery in phase~IV.
+
+In forward forecasts, the adaptive model alone remained far worse than persistence, and combined with its last error its bootstrap interval included zero and its point error was higher than persistence (Table~\ref{tab:forecast}). A mechanistic extension can thus explain a transient convincingly in hindsight without predicting it: the parameters that govern a reactor's response to a new co-pollutant level can only be estimated once that response has been observed. The same holds for data-driven residual models.
+
+\begin{figure}[ht]
+\centering
+\safefig{Fig5_A_adaptive_model}
+\caption{Dataset~A: fitted outlet trajectories (top) and inferred relative microbial activity $X(t)$ (bottom).}
+\label{fig:adaptive}
+\end{figure}
+
+\subsection{Prediction-interval calibration under grouped holdouts}
+\label{sec:res_conformal}
+
+Intervals calibrated by random inner cross-validation inherited the optimism of random splitting (Fig.~\ref{fig:conformal}; Supplementary Table S9). For random outer splits, empirical coverage was 0.88--0.99. Under grouped holdouts, intervals of flexible models calibrated using random folds covered only 50--58\,\% of Dataset~A and 11--44\,\% of Dataset~B. Grouped calibration increased coverage to 0.78--1.00, often still below the nominal 0.90 in Dataset~A, at the cost of much wider intervals; for SVR-RBF on Dataset~B, the mean width grew from 2.6--4.3 to 20.9--45.5 percentage points. The mechanistic models were less affected (coverage 0.67--0.92 under grouped schemes even with random calibration).
+
+Grouping the calibration folds did not always yield useful intervals. In Dataset~A, grouped calibration produced widths of 1140--\SI{1640}{\milli\gram\per\cubic\metre}, wider than the full range of observed outlet concentrations (18--\SI{1089}{\milli\gram\per\cubic\metre}), and coverage under leave-one-phase-out validation stayed below nominal (0.79--0.82), consistent with the limited diversity of operating changes available for calibration. In Dataset~B, two-level inner folds could make intervals extremely conservative (physics model with a withheld moisture level: width 151 points, coverage 1.00).
+
+\begin{figure}[ht]
+\centering
+\safefig{Fig7_conformal_coverage}
+\caption{Empirical coverage of nominal 90\,\% intervals under random versus grouped residual calibration; the dashed line marks 90\,\%.}
+\label{fig:conformal}
+\end{figure}
+
+\subsection{Simulation study of error inflation}
+\label{sec:res_sim}
+
+In the simulated factorial design, random splitting caused no inflation when each condition was measured once (median ratio 0.9--1.0 for all models; Fig.~\ref{fig:sim}a). Inflation grew with replication: with three replicates, as in Dataset~B, the median ratio was 5.8 for SVR-RBF and 3.0 for random forest, and with five replicates 7.9 and 6.0. The deliberately misspecified physics model stayed at 1.0--1.3. The simulated SVR-RBF ratio at three replicates was of the same order as the observed condition-out ratio in Dataset~B (4.2). Here, replication coupled with condition-specific deviations allowed flexible models to recover information about the test condition from its training replicates.
+
+In the simulated time series, inflation was smaller (median 1.36--1.73 for the tree ensembles) and rose only modestly with the autocorrelation of the noise, from 1.50 to 1.73 for random forest and from 1.36 to 1.53 for XGBoost between $\phi = 0$ and $0.95$; for the mechanistic model it was 1.16--1.20 (Fig.~\ref{fig:sim}b). Ratios above 1 at zero autocorrelation show that autocorrelation was not necessary for this contrast. Unexplained phase effects are a plausible contributor, but their share was not isolated by an ablation. The inflation observed in Dataset~A (1.8--3.2 for the ML models) exceeded the simulated values, but this comparison cannot identify which unmodelled processes explain the difference. These simulations illustrate how replication combined with condition-specific effects, and phase variation absent from the predictors, can make random-split error optimistic. They do not establish the magnitude of that bias in other biofilter datasets.
+
+\begin{figure}[ht]
+\centering
+\safefig{Fig8_simulation_inflation}
+\caption{Simulation: median grouped-to-random error ratio across 30 replicates, varying (a) replicate count and (b) autocorrelation; bands span the 10th--90th percentiles.}
+\label{fig:sim}
+\end{figure}
+
+% =====================================================================
+
+\subsection{Exploratory siloxane study: operational predictors and temporal holdouts}
+\label{sec:res_C}
+Dataset~C extends the comparison to another source study and two different siloxane targets. Adding operational predictors improved the mixed-time estimates for all four learned models, but did not eliminate the difference between mixed-time and temporal evaluation (Table~\ref{tab:resC}). With operational features, random forest and XGBoost were almost tied for L3 under day-grouped folds, whereas XGBoost had the lowest observed D4 MAE. Following the day-108 split, ridge had the lowest operational-feature MAE for both targets. Neither this ranking nor the numerical advantages over the training mean were subjected to an uncertainty analysis.
+
+The operational-feature random-forest MAE rose from 4.79 to 13.80 points for L3 and from 6.80 to 16.75 for D4; the corresponding XGBoost values rose from 4.82 to 14.16 and from 6.70 to 18.28. Ratios were approximately 2.9 and 2.5 for the forest, and 2.9 and 2.7 for XGBoost. These are task contrasts, not isolated leakage estimates: the temporal test includes a different operating-period distribution and fewer training observations. In the day-108 temporal holdout, signed biases were negative for every displayed model. Operational ridge improved on the training mean by 2.43 points for L3 and 2.22 for D4, showing lower observed MAE for ridge while substantial temporal-holdout error remained. This advantage was specific to the day-108 test: at the day-124 cutoff, the training mean had lower MAE than every learned model for both targets (Supplementary Table S11). At day 94, the lowest operational-feature MAE was obtained by random forest for L3 and the training median for D4.
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset~C: MAE (RE percentage points) under day-grouped mixed-time validation and the day-108 temporal holdout.}
+\label{tab:resC}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Minimal predictors} & \multicolumn{2}{c}{Operational predictors} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Target & Model & Mixed-time & Day 108 & Mixed-time & Day 108 \\
+\midrule
+L3 & Train mean & 7.52 & 14.46 & 7.52 & 14.46 \\
+L3 & Train median & 7.67 & 15.03 & 7.67 & 15.03 \\
+L3 & Ridge & 7.62 & 13.73 & 6.72 & 12.03 \\
+L3 & SVR-RBF & 6.36 & 15.27 & 5.15 & 15.04 \\
+L3 & Random Forest & 6.15 & 13.75 & 4.79 & 13.80 \\
+L3 & XGBoost & 6.42 & 14.17 & 4.82 & 14.16 \\
+D4 & Train mean & 9.61 & 17.16 & 9.61 & 17.16 \\
+D4 & Train median & 9.60 & 19.21 & 9.60 & 19.21 \\
+D4 & Ridge & 9.31 & 16.62 & 7.90 & 14.93 \\
+D4 & SVR-RBF & 7.54 & 15.80 & 7.44 & 18.29 \\
+D4 & Random Forest & 8.44 & 15.98 & 6.80 & 16.75 \\
+D4 & XGBoost & 8.25 & 16.26 & 6.70 & 18.28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{L3_mixed_vs_forward.pdf}\par\medskip
+\includegraphics[width=0.85\linewidth]{D4_mixed_vs_forward.pdf}
+\caption{Dataset~C: operational-feature MAE under mixed-time day-grouped validation and the day-108 temporal holdout.}
+\label{fig:resC}
+\end{figure}
+
+
+
+\FloatBarrier
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Implications for evaluating environmental process models}
+\label{sec:disc_implications}
+
+For these datasets, models that looked strongest under random splitting were often less convincing when entire phases, conditions or reactors were withheld. This agrees with results from spatial and temporal environmental modelling \citep{Meyer2018, Ploton2020} and with work showing the value of persistence in wastewater forecasting \citep{Wang2026}. Random splitting still answers a legitimate question: how accurately a model predicts additional observations from conditions already represented in training. It does not, by itself, demonstrate transfer to a new reactor, response to an untested operating level or forecasting skill.
+
+The simple mechanistic models were not consistently the most accurate, but their grouped-split errors changed less than those of the flexible regressors. A mechanistic core also provided a useful fallback for residual learning: the Gaussian-process correction improved condition-out prediction without improving the difficult EBRT extrapolation. A monotonicity constraint on a tree ensemble did not provide a comparable benefit. These results favour testing process-informed architectures against physical baselines, rather than assuming that adding a constraint guarantees transportability.
+
+The siloxane extension reinforces the need to distinguish predictor richness from validation design. Operational covariates improved mixed-time estimates and ridge retained a modest numerical advantage over a constant baseline in the day-108 temporal holdout, while the tree rankings changed. Because the holdout also changes the distribution of operating conditions, its higher error is compatible with regime shift, training-set size effects and temporal dependence; this study does not separate their causal contributions.
+
+The interval results show a related limitation. Calibration from randomly mixed observations substantially understated error for new conditions. Grouped calibration improved coverage but sometimes produced intervals too wide to guide decisions. Any model proposed for operational use therefore needs a validation and uncertainty assessment matched to that use, not simply a high random-split score.
+
+\subsection{Validation should match the intended use}
+\label{sec:res_practice}
+
+Validation should follow the intended decision. For interpolation within an established operating regime, random splits may be informative if their dependence is acknowledged. Forecasting, reactor transfer and extrapolation require time-ordered or grouped holdouts that mirror those uses. The practical checks are summarised in Table~\ref{tab:checklist}.
+
+\begin{table}[ht]
+\centering
+\caption{Validation checklist for dependent biofilter data.}
+\label{tab:checklist}
+\small
+\begin{tabular}{p{0.04\linewidth}p{0.36\linewidth}p{0.50\linewidth}}
+\toprule
+\# & Practice & Reason \\
+\midrule
+1 & Describe the dependence structure of the data (time series, phases, reactors, replicates) & Determines which observations must stay together in validation \\
+2 & Validate with grouped or forward-in-time splits that match the intended use & Avoids treating dependent observations as evidence of transfer to new groups \\
+3 & Report naive and simple statistical baselines: training mean, persistence, exponential smoothing and replicate noise & Shows whether the model adds information beyond trivial predictors \\
+4 & Report results separately for interpolation and extrapolation & Flexible models may interpolate well but extrapolate poorly \\
+5 & Re-estimate all parameters, including mechanistic ones, within each training fold & Parameters fitted to all data leak test information \\
+6 & Give confidence intervals from a resampling scheme that respects the dependence structure & Makes uncertainty and the number of resampling units explicit \\
+7 & Test calibration using groups that match the intended prediction task & Intervals calibrated by random cross-validation under-cover new conditions \\
+8 & Compare mechanistic, flexible and hybrid models where extrapolation is needed & No model class is guaranteed to extrapolate; the tested EBRT constraint did not improve performance \\
+9 & Restrict optimisation to the validated domain and confirm optima experimentally & Optima between or beyond tested levels inherit the extrapolation error \\
+10 & Publish raw data and code & Allows independent re-evaluation, as done in this study \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Limitations and scope}
+\label{sec:limitations}
+
+The core analysis covers two laboratory datasets: 72 samples from two reactors and 54 samples across 18 conditions in a third. The exploratory extension adds a siloxane study with two reactors; it is not an external-validation test of a core model trained on another facility. Neither the reactors nor the tested factor levels provide a basis for population-level inference about other facilities. Larger and full-scale datasets could yield different model rankings. The available measurements also restricted the mechanistic descriptions; temperature, pH and bed moisture, for example, were unavailable for Dataset~A. More detailed biofilm models might perform differently with richer measurements.
+
+Several comparisons remain uncertain. There were only eight reactor--phase blocks and three levels per factor, making the block-bootstrap intervals and interval-coverage estimates approximate. Reactor and co-pollutant were confounded in the transfer test, and the level-out tests probed extrapolation only at the tested design boundaries. The simulations represent plausible dependence patterns rather than the full range of biofilter dynamics. Hyperparameter searches were deliberately limited, and the constrained and physics-informed models were tested only for Dataset~B. For Dataset~C, stage, time and loading changes are confounded; the day-grouped comparator still mixes operating periods, and the small inner search uses temporal rather than outer-task-matched folds. The complete temporal-cutoff results show that rankings depend on the cutoff, while the stage, time and loading changes remain confounded. No extension-wide bootstrap or multiplicity analysis was performed. We also did not fit exogenous ARIMA or state-space forecasts; with 36 observations per reactor, their estimation would have been fragile.
+
+% =====================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+
+For prediction of withheld phases, factor levels or reactors, random-split errors gave an overly favourable picture of flexible learners on these datasets. When operating phases, factor levels or reactors were withheld, simple mechanistic models and naive benchmarks were much more competitive. The hybrid with a Gaussian-process residual correction improved condition-out prediction of H$_2$S removal but did not solve extrapolation in residence time. For forward toluene forecasts, recent observations contained most of the useful predictive information; randomly calibrated prediction intervals also understated the uncertainty of genuinely withheld conditions.
+
+The siloxane extension showed that additional operational predictors can improve within-record estimates without preserving the same model ranking under temporal holdouts. The preferred model depended on the temporal cutoff; the training mean was best for both targets at day 124.
+
+The main lesson is methodological rather than algorithmic: a useful performance claim must name the prediction task and respect the dependence structure in both evaluation and uncertainty calibration. Further work with independent reactors, longer records and full-scale biofilters is needed to determine how widely these findings apply.
+
+% =====================================================================
+% CRediT
+% =====================================================================
+\section*{Acknowledgements}
+The authors thank Xue et al., Zarei et al. and Gonz\'{a}lez-Cort\'{e}s et al. for making their raw experimental data publicly available, which made this study possible.
+
+\section*{CRediT authorship contribution statement}
+
+\textbf{Behrad Mashadi Zamani Jalayer:}
+Conceptualization, Methodology, Software, Formal analysis, Investigation,
+Visualization, Writing -- original draft, Writing -- review \& editing.
+
+\textbf{Alireza Rezaee:}
+Conceptualization, Supervision, Methodology, Writing -- review \& editing.
+
+\textbf{Arshia Borazjani:}
+Investigation, Data curation, Software, Writing -- review \& editing.
+
+\textbf{Alireza Shamsi Saeedabad:}
+Investigation, Data curation, Software, Writing -- review \& editing.
+
+% =====================================================================
+% DECLARATION
+% =====================================================================
+
+\section*{Declaration of competing interest}
+
+The authors declare no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in
+this paper.
+
+% =====================================================================
+% FUNDING
+% =====================================================================
+
+\section*{Funding}
+
+This research did not receive any specific grant from funding agencies in the
+public, commercial, or not-for-profit sectors.
+
+% =====================================================================
+% GENERATIVE AI DECLARATION
+% =====================================================================
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During manuscript preparation, the authors used Claude (Anthropic) for drafting assistance and support with Python code development, and ChatGPT (OpenAI) for language editing. The authors remain responsible for verifying the analyses, diagrams and final manuscript.
+
+% =====================================================================
+% DATA AVAILABILITY
+% =====================================================================
+
+\section*{Data availability}
+
+Dataset~A originates from the supplementary data of \citet{Xue2024}; the analysis uses a cleaned CSV. Dataset~B is deposited in Figshare \citep{ZareiData2025}; Dataset~C is deposited in Mendeley Data \citep{SiloxaneData2026}. The supplied notebook contains saved outputs for the retained analyses. The core code/archive identifiers are listed in Software and data availability \citep{CodeData2026}. Version 1.2.1 contains the core analysis; the expanded siloxane workflow requires a subsequent reproducibility release.
+
+
+% =====================================================================
+% REFERENCES
+% =====================================================================
+
+\FloatBarrier
+\begin{thebibliography}{44}
+
+\providecommand{\natexlab}[1]{#1}
+
+\providecommand{\url}[1]{\texttt{#1}}
+
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}
+\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}
+\fi
+
+\bibitem[Barber et~al.(2021)Barber, Cand{\`e}s, Ramdas, and Tibshirani]{Barber2021}
+Rina~Foygel Barber, Emmanuel~J. Cand{\`e}s, Aaditya Ramdas, and Ryan~J. Tibshirani.
+\newblock Predictive inference with the jackknife+.
+\newblock \emph{The Annals of Statistics}, 49\penalty0 (1):\penalty0 486--507, 2021.
+\newblock \doi{10.1214/20-AOS1965}.
+
+\bibitem[Barbusi{\'n}ski et~al.(2024)Barbusi{\'n}ski, Szel{\k{a}},
+  Parzentna-Gabor, Kasperczyk, and Rene]{Barbusinski2024}
+Krzysztof Barbusi{\'n}ski, Bartosz Szel{\k{a}}g, Anita Parzentna-Gabor,
+Damian Kasperczyk, and Eldon~R. Rene.
+\newblock Application of a generalized hybrid machine learning model for the
+prediction of {H}$_2${S} and {VOCs} removal in a compact trickle bed
+bioreactor ({CTBB}).
+\newblock \emph{Chemosphere}, 360:\penalty0 142181, 2024.
+\newblock \doi{10.1016/j.chemosphere.2024.142181}.
+
+\bibitem[Baskaran et~al.(2019)Baskaran, Rajamanickam, and Pakshirajan]{Baskaran2019}
+Divya Baskaran, Ravi Rajamanickam, and Kannan Pakshirajan.
+\newblock Experimental studies and neural network modeling of the removal of
+trichloroethylene vapor in a biofilter.
+\newblock \emph{Journal of Environmental Management}, 250:\penalty0 109385,
+2019.
+\newblock \doi{10.1016/j.jenvman.2019.109385}.
+
+\bibitem[Baziar et~al.(2025)Baziar, Behnami, Jafari, Mokhtari, Hajizadeh, and
+Abdolahnejad]{Baziar2025}
+Mansour Baziar, Ali Behnami, Negar Jafari, Mehdi Mokhtari, Yaghoub Hajizadeh,
+and Ali Abdolahnejad.
+\newblock Machine learning-based optimization for n-hexane removal prediction
+from air streams in biofilter: A focus on interpretability and feature
+interactions.
+\newblock \emph{Environmental Technology \& Innovation}, 40:\penalty0 104466,
+2025.
+\newblock \doi{10.1016/j.eti.2025.104466}.
+
+\bibitem[Bennett et~al.(2013)Bennett, Croke, Guariso, et~al.]{Bennett2013}
+Neil~D. Bennett, Barry F.~W. Croke, Giorgio Guariso, et~al.
+\newblock Characterising performance of environmental models.
+\newblock \emph{Environmental Modelling \& Software}, 40:\penalty0 1--20, 2013.
+\newblock \doi{10.1016/j.envsoft.2012.09.011}.
+
+\bibitem[Bergmeir and Ben{\'i}tez(2012)]{Bergmeir2012}
+Christoph Bergmeir and Jos{\'e}~M. Ben{\'i}tez.
+\newblock On the use of cross-validation for time series predictor evaluation.
+\newblock \emph{Information Sciences}, 191:\penalty0 192--213, 2012.
+\newblock \doi{10.1016/j.ins.2011.12.028}.
+
+\bibitem[Cahyana and Jang(2025)]{Cahyana2025}
+Destika Cahyana and Ho~Jun Jang.
+\newblock Addressing data handling shortcomings in machine learning studies on
+biochar for heavy metal remediation.
+\newblock \emph{Journal of Hazardous Materials}, 491:\penalty0 137887, 2025.
+
+\bibitem[Chen and Guestrin(2016)]{Chen2016}
+Tianqi Chen and Carlos Guestrin.
+\newblock {XGBoost}: A scalable tree boosting system.
+\newblock In \emph{Proceedings of the 22nd ACM SIGKDD International Conference
+on Knowledge Discovery and Data Mining}, pages 785--794, 2016.
+\newblock \doi{10.1145/2939672.2939785}.
+
+\bibitem[Danaee et~al.(2018)Danaee, Darakeh, and Mohammad-Khani]{Danaee2018}
+Soroosh Danaee, Fatemeh Darakeh, and Gholam-Reza Mohammad-Khani.
+\newblock Applying an {ANFIS}-based algorithm in comparison with mechanistic
+modelling in a biofilter treating hexane.
+\newblock \emph{Journal of Green Engineering}, 8\penalty0 (3):\penalty0
+319--338, 2018.
+\newblock \doi{10.13052/jge1904-4720.836}.
+
+\bibitem[Deshusses et~al.(1995)Deshusses, Hamer, and Dunn]{Deshusses1995}
+Marc~A. Deshusses, Geoffrey Hamer, and Irving~J. Dunn.
+\newblock Behavior of biofilters for waste air biotreatment. 1. dynamic model
+development.
+\newblock \emph{Environmental Science \& Technology}, 29\penalty0 (4):
+1048--1058, 1995.
+\newblock \doi{10.1021/es00004a027}.
+
+\bibitem[Dewidar et~al.(2022)Dewidar, Sorial, and Wendell]{Dewidar2022}
+Ahmed~A. Dewidar, George~A. Sorial, and David Wendell.
+\newblock Simultaneous acidic air biofiltration of toluene and styrene mixture
+in the presence of rhamnolipids: Performance evaluation and neural model
+analysis.
+\newblock \emph{Biochemical Engineering Journal}, 187:\penalty0 108637, 2022.
+\newblock \doi{10.1016/j.bej.2022.108637}.
+
+\bibitem[Gonz\'{a}lez-Cort\'{e}s et~al.(2024)]{GonzalezCortes2024}
+J.J. Gonz\'{a}lez-Cort\'{e}s, P.A. Lamprea-Pineda, A. Valle, M. Ram\'{i}rez, H. Van Langenhove, K. Demeestere, and C. Walgraeve.
+\newblock Effect of toluene on siloxane biodegradation and microbial communities in biofilters.
+\newblock \emph{Waste Management}, 186:119--129, 2024.
+\newblock \doi{10.1016/j.wasman.2024.06.002}.
+
+\bibitem[Gonz\'{a}lez-Cort\'{e}s et~al.(2026)]{SiloxaneData2026}
+J.J. Gonz\'{a}lez-Cort\'{e}s, P.A. Lamprea-Pineda, A. Valle, H. Van Langenhove, K. Demeestere, and C. Walgraeve.
+\newblock Data for: Effect of toluene on siloxane biodegradation and microbial communities in biofilters (version 1).
+\newblock Mendeley Data, 2026.
+\newblock \doi{10.17632/rw8bpx9drv.1}.
+
+\bibitem[Guignard et~al.(2024)Guignard, Ginsbourger, Levy~H{\"a}ner, and
+Herrera]{Guignard2024}
+Fabian Guignard, David Ginsbourger, Lilia Levy~H{\"a}ner, and Juan~Manuel Herrera.
+\newblock Some combinatorics of data leakage induced by clusters.
+\newblock \emph{Stochastic Environmental Research and Risk Assessment},
+38\penalty0 (7):\penalty0 2815--2828, 2024.
+\newblock \doi{10.1007/s00477-024-02715-1}.
+
+\bibitem[Hyndman and Athanasopoulos(2021)]{Hyndman2021}
+Rob~J. Hyndman and George Athanasopoulos.
+\newblock \emph{Forecasting: Principles and Practice}.
+\newblock OTexts, Melbourne, 3rd edition, 2021.
+\newblock \url{https://otexts.com/fpp3/}.
+
+\bibitem[Jakeman et~al.(2006)Jakeman, Letcher, and Norton]{Jakeman2006}
+Anthony~J. Jakeman, Rebecca~A. Letcher, and John~P. Norton.
+\newblock Ten iterative steps in development and evaluation of environmental
+  models.
+\newblock \emph{Environmental Modelling \& Software}, 21\penalty0 (5):\penalty0
+  602--614, 2006.
+\newblock \doi{10.1016/j.envsoft.2006.01.004}.
+
+\bibitem[Kapoor and Narayanan(2023)]{Kapoor2023}
+Sayash Kapoor and Arvind Narayanan.
+\newblock Leakage and the reproducibility crisis in machine-learning-based
+science.
+\newblock \emph{Patterns}, 4\penalty0 (9):\penalty0 100804, 2023.
+\newblock \doi{10.1016/j.patter.2023.100804}.
+
+\bibitem[Karpatne et~al.(2017)Karpatne, Atluri, Faghmous, Steinbach, Banerjee, Ganguly, Shekhar, Samatova, and Kumar]{Karpatne2017}
+Anuj Karpatne, Gowtham Atluri, James~H. Faghmous, Michael Steinbach, Arindam Banerjee, Auroop Ganguly, Shashi Shekhar, Nagiza Samatova, and Vipin Kumar.
+\newblock Theory-guided data science: A new paradigm for scientific discovery from data.
+\newblock \emph{IEEE Transactions on Knowledge and Data Engineering}, 29\penalty0 (10):\penalty0 2318--2331, 2017.
+\newblock \doi{10.1109/TKDE.2017.2720168}.
+
+\bibitem[K{\"u}nsch(1989)]{Kunsch1989}
+Hans~R. K{\"u}nsch.
+\newblock The jackknife and the bootstrap for general stationary observations.
+\newblock \emph{The Annals of Statistics}, 17\penalty0 (3):\penalty0
+1217--1241, 1989.
+\newblock \doi{10.1214/aos/1176347265}.
+
+\bibitem[Lei et~al.(2018)Lei, G'Sell, Rinaldo, Tibshirani, and Wasserman]{Lei2018}
+Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan~J. Tibshirani, and Larry Wasserman.
+\newblock Distribution-free predictive inference for regression.
+\newblock \emph{Journal of the American Statistical Association}, 113\penalty0 (523):\penalty0 1094--1111, 2018.
+\newblock \doi{10.1080/01621459.2017.1307116}.
+
+\bibitem[Liu et~al.(2026)Liu, Dai, Yang, Liu, Lv, Yuan, and Guan]{Liu2026}
+Y.~Liu, J.~Dai, Y.~Yang, L.~Liu, T.~Lv, H.~Yuan, and J.~Guan.
+\newblock Interpretable machine learning for toluene degradation in biological
+trickling filters: prediction, parameter optimization.
+\newblock \emph{Bioprocess and Biosystems Engineering}, 49\penalty0 (5):
+1319--1333, 2026.
+\newblock \doi{10.1007/s00449-026-03320-y}.
+
+\bibitem[L{\'o}pez et~al.(2017)L{\'o}pez, Rene, Boger, Veiga, and Kennes]{Lopez2017}
+M.~Estefan{\'i}a L{\'o}pez, Eldon~R. Rene, Zvi Boger, Mar{\'i}a~C. Veiga,
+and Christian Kennes.
+\newblock Modelling the removal of volatile pollutants under transient
+conditions in a two-stage bioreactor using artificial neural networks.
+\newblock \emph{Journal of Hazardous Materials}, 324:\penalty0 100--109, 2017.
+\newblock \doi{10.1016/j.jhazmat.2016.03.018}.
+
+\bibitem[Meyer et~al.(2018)Meyer, Reudenbach, Hengl, Katurji, and Nauss]{Meyer2018}
+Hanna Meyer, Christoph Reudenbach, Tomislav Hengl, Marwan Katurji, and Thomas
+  Nauss.
+\newblock Improving performance of spatio-temporal machine learning models
+  using forward feature selection and target-oriented validation.
+\newblock \emph{Environmental Modelling \& Software}, 101:\penalty0 1--9, 2018.
+\newblock \doi{10.1016/j.envsoft.2017.12.001}.
+
+\bibitem[Mohamadzade and Rezaee(2017)]{Mohamadzade2017}
+Bahare Mohamadzade and Alireza Rezaee.
+\newblock Compact and broadband dual sleeve monopole antenna for {GSM}, {WiMAX} and {WLAN} application.
+\newblock \emph{Microwave and Optical Technology Letters}, 59(6):1271--1277, 2017.
+\newblock \doi{10.1002/mop.30526}.
+
+\bibitem[Morales et~al.(2003)Morales, Hern{\'a}ndez, Cornab{\'e}, Revah, and
+Auria]{Morales2003}
+Marcia Morales, Sergio Hern{\'a}ndez, Thierry Cornab{\'e}, Sergio Revah,
+and Richard Auria.
+\newblock Effect of drying on biofilter performance: Modeling and experimental
+approach.
+\newblock \emph{Environmental Science \& Technology}, 37\penalty0 (5):
+985--992, 2003.
+\newblock \doi{10.1021/es025970w}.
+
+\bibitem[Morris et~al.(2019)Morris, White, and Crowther]{Morris2019}
+Tim~P. Morris, Ian~R. White, and Michael~J. Crowther.
+\newblock Using simulation studies to evaluate statistical methods.
+\newblock \emph{Statistics in Medicine}, 38\penalty0 (11):\penalty0 2074--2102, 2019.
+\newblock \doi{10.1002/sim.8086}.
+
+\bibitem[Pedregosa et~al.(2011)Pedregosa, Varoquaux, Gramfort, Michel, Thirion,
+Grisel, Blondel, Prettenhofer, Weiss, Dubourg, Vanderplas, Passos,
+Cournapeau, Brucher, Perrot, and Duchesnay]{Pedregosa2011}
+Fabian Pedregosa, Ga{\"e}l Varoquaux, Alexandre Gramfort, Vincent Michel,
+Bertrand Thirion, Olivier Grisel, Mathieu Blondel, Peter Prettenhofer,
+Ron Weiss, Vincent Dubourg, Jake Vanderplas, Alexandre Passos,
+David Cournapeau, Matthieu Brucher, Matthieu Perrot, and {\'E}douard Duchesnay.
+\newblock Scikit-learn: Machine learning in {P}ython.
+\newblock \emph{Journal of Machine Learning Research}, 12:\penalty0 2825--2830,
+2011.
+
+\bibitem[Ploton et~al.(2020)Ploton, Mortier, R{\'e}jou-M{\'e}chain, et~al.]{Ploton2020}
+Pierre Ploton, Fr{\'e}d{\'e}ric Mortier, Maxime R{\'e}jou-M{\'e}chain, et~al.
+\newblock Spatial validation reveals poor predictive performance of large-scale
+  ecological mapping models.
+\newblock \emph{Nature Communications}, 11:\penalty0 4540, 2020.
+\newblock \doi{10.1038/s41467-020-18321-y}.
+
+\bibitem[Rasmussen and Williams(2006)]{Rasmussen2006}
+Carl~Edward Rasmussen and Christopher K.~I. Williams.
+\newblock \emph{Gaussian Processes for Machine Learning}.
+\newblock MIT Press, Cambridge, MA, 2006.
+
+\bibitem[Rene et~al.(2009)Rene, Kim, and Park]{Rene2009}
+Eldon~R. Rene, Jung~Hoon Kim, and Hung~Suck Park.
+\newblock Immobilized cell biofilter: Results of performance and neural
+modeling strategies for {NH}$_3$ vapor removal from waste gases.
+\newblock \emph{Aerosol and Air Quality Research}, 9\penalty0 (3):
+379--384, 2009.
+
+\bibitem[Rene et~al.(2011)Rene, L{\'o}pez, Veiga, and Kennes]{Rene2011}
+Eldon~R. Rene, M.~Estefan{\'i}a L{\'o}pez, Mar{\'i}a~C. Veiga, and Christian
+Kennes.
+\newblock Neural network models for biological waste-gas treatment systems.
+\newblock \emph{New Biotechnology}, 29\penalty0 (1):\penalty0 56--73, 2011.
+\newblock \doi{10.1016/j.nbt.2011.07.001}.
+
+\bibitem[Rene et~al.(2013)Rene, L{\'o}pez, Kim, and Park]{Rene2013}
+Eldon~R. Rene, M.~Estefan{\'i}a L{\'o}pez, Jung~Hoon Kim, and Hung~Suck Park.
+\newblock Back propagation neural network model for predicting the performance
+of immobilized cell biofilters handling gas-phase hydrogen sulphide and
+ammonia.
+\newblock \emph{BioMed Research International}, 2013:\penalty0 463401, 2013.
+\newblock \doi{10.1155/2013/463401}.
+
+\bibitem[Rezaee et~al.(2026)]{CodeData2026}
+Alireza Rezaee, Behrad Mashadi~Zamani~Jalayer, Arshia Borazjani, and Alireza Shamsi~Saeedabad.
+\newblock Code, data and results for: How reliable are machine-learning models
+  of biofilters? Validation leakage, naive baselines and physics-based
+  alternatives for {VOC} and {H}$_2${S} biofiltration (version 1.2.1).
+\newblock Zenodo, 2026.
+\newblock \doi{10.5281/zenodo.23614289}.
+
+\bibitem[Roberts et~al.(2017)Roberts, Bahn, Ciuti, Boyce, Elith,
+Guillera-Arroita, Hauenstein, Lahoz-Monfort, Schr{\"o}der, Thuiller, Warton,
+Wintle, Hartig, and Dormann]{Roberts2017}
+David~R. Roberts, Volker Bahn, Simone Ciuti, Mark~S. Boyce, Jane Elith,
+Gurutzeta Guillera-Arroita, Severin Hauenstein, Jos{\'e}~J. Lahoz-Monfort,
+Boris Schr{\"o}der, Wilfried Thuiller, David~I. Warton, Brendan~A. Wintle,
+Florian Hartig, and Carsten~F. Dormann.
+\newblock Cross-validation strategies for data with temporal, spatial,
+hierarchical, or phylogenetic structure.
+\newblock \emph{Ecography}, 40\penalty0 (8):\penalty0 913--929, 2017.
+\newblock \doi{10.1111/ecog.02881}.
+
+\bibitem[Rybarczyk(2022)]{Rybarczyk2022}
+Piotr Rybarczyk.
+\newblock Removal of volatile organic compounds ({VOCs}) from air: Focus on
+biotrickling filtration and process modeling.
+\newblock \emph{Processes}, 10\penalty0 (12):\penalty0 2531, 2022.
+\newblock \doi{10.3390/pr10122531}.
+
+\bibitem[Uzma et~al.(2025)Uzma, Cholet, Quinn, Smith, You, and Sloan]{Uzma2025}
+Uzma, Fabien Cholet, Dominic Quinn, Cindy~J. Smith, Siming You, and
+William~T. Sloan.
+\newblock A machine learning model guided by physical principles for biofilter
+performance prediction.
+\newblock \emph{Scientific Reports}, 15:\penalty0 34664, 2025.
+\newblock \doi{10.1038/s41598-025-18585-8}.
+
+\bibitem[Virtanen et~al.(2020)Virtanen, Gommers, Oliphant, et~al.]{Virtanen2020}
+Pauli Virtanen, Ralf Gommers, Travis~E. Oliphant, et~al.
+\newblock {SciPy} 1.0: fundamental algorithms for scientific computing in
+{P}ython.
+\newblock \emph{Nature Methods}, 17:\penalty0 261--272, 2020.
+\newblock \doi{10.1038/s41592-019-0686-2}.
+
+\bibitem[Vovk et~al.(2005)Vovk, Gammerman, and Shafer]{Vovk2005}
+Vladimir Vovk, Alexander Gammerman, and Glenn Shafer.
+\newblock \emph{Algorithmic Learning in a Random World}.
+\newblock Springer, New York, 2005.
+\newblock \doi{10.1007/b106715}.
+
+\bibitem[Wang et~al.(2026)Wang, Batstone, Sun, Li, and Zhou]{Wang2026}
+Yijie Wang, Damien Batstone, Zhenju Sun, Wenji Li, and Yan Zhou.
+\newblock Making waves: Rethinking machine learning in wastewater effluent
+quality prediction through the overlooked roles of autocorrelation and
+baseline models.
+\newblock \emph{Water Research}, 295:\penalty0 125558, 2026.
+\newblock \doi{10.1016/j.watres.2026.125558}.
+
+\bibitem[Xue et~al.(2024)Xue, Wang, Zhai, and Nan]{Xue2024}
+Xiaojuan Xue, Hai Wang, Jian Zhai, and Xujun Nan.
+\newblock Biofiltration of toluene in the presence of ethyl acetate or
+n-hexane: Performance and microbial community.
+\newblock \emph{PLOS ONE}, 19\penalty0 (5):\penalty0 e0302487, 2024.
+\newblock \doi{10.1371/journal.pone.0302487}.
+
+\bibitem[Zamir et~al.(2011)Zamir, Halladj, Saber, Ferdowsi, and
+Nasernejad]{Zamir2011}
+Seyed~Morteza Zamir, Rouein Halladj, Mohammad Saber, Milad Ferdowsi,
+and Bahram Nasernejad.
+\newblock Biofiltration of hexane vapor: Experimental and neural model
+analysis.
+\newblock \emph{CLEAN -- Soil, Air, Water}, 39\penalty0 (9):\penalty0
+813--819, 2011.
+\newblock \doi{10.1002/clen.201000525}.
+
+\bibitem[Zarei et~al.(2025{\natexlab{a}})Zarei, Bayati, Rohani, Ebrahimi-Nik,
+and Hejazi]{Zarei2025}
+Mohsen Zarei, Mohammad~Reza Bayati, Abbas Rohani, Mohammadali Ebrahimi-Nik,
+and Bijan Hejazi.
+\newblock Modeling and experimental evaluation of biochar-mediated
+biofiltration for hydrogen sulfide capture from biogas.
+\newblock \emph{PLOS ONE}, 20\penalty0 (12):\penalty0 e0339352,
+2025{\natexlab{a}}.
+\newblock \doi{10.1371/journal.pone.0339352}.
+
+\bibitem[Zarei et~al.(2025{\natexlab{b}})Zarei, Bayati, Rohani, Ebrahimi-Nik,
+and Hejazi]{ZareiData2025}
+Mohsen Zarei, Mohammad~Reza Bayati, Abbas Rohani, Mohammadali Ebrahimi-Nik,
+and Bijan Hejazi.
+\newblock Dataset for: Modeling and experimental evaluation of biochar-mediated
+biofiltration for hydrogen sulfide capture from biogas.
+\newblock Figshare, 2025{\natexlab{b}}.
+\newblock \doi{10.6084/m9.figshare.30266404}.
+
+\bibitem[Zhu et~al.(2023)Zhu, Yang, and Ren]{Zhu2023}
+Jun-Jie Zhu, Meiqi Yang, and Zhiyong~Jason Ren.
+\newblock Machine learning in environmental research: Common pitfalls and best
+practices.
+\newblock \emph{Environmental Science \& Technology}, 57\penalty0 (46):
+17671--17689, 2023.
+\newblock \doi{10.1021/acs.est.3c00026}.
+
+
+\end{thebibliography}
+
+\end{document}
