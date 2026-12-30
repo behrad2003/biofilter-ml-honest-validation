@@ -12,7 +12,7 @@
 \usepackage{placeins}
 \usepackage{xurl}
 \emergencystretch=2em
-\hypersetup{hidelinks,hypertexnames=false,pdfauthor={Alireza Rezaee; Behrad Mashadi Zamani Jalayer; Arshia Borazjani; Alireza Shamsi Saeedabad}}
+\hypersetup{hidelinks,hypertexnames=false,pdfauthor={Alireza Rezaee; Behrad Mashadi Zamani Jalayer; Ali Borazjani; Alireza Shamsi Saeedabad}}
 \usetikzlibrary{positioning,arrows.meta}
 \linenumbers
 
@@ -47,7 +47,7 @@
 \author[inst1]{Behrad Mashadi Zamani Jalayer}
 
 
-\author[inst1]{Arshia Borazjani}
+\author[inst1]{Ali Borazjani}
 \author[inst1]{Alireza Shamsi Saeedabad}
 
 \affiliation[inst1]{
@@ -60,7 +60,7 @@
 
 \begin{abstract}
 \small
-Random splitting can overstate accuracy when biofilter measurements are dependent. We compared baselines, mechanistic models, machine-learning regressors and hybrids on two core datasets: 72 toluene observations and 54 H$_2$S measurements from 18 triplicated conditions. Grouped errors for flexible learners were up to 15 times their random-split errors. A mechanistic--Gaussian-process hybrid improved condition-out prediction but not residence-time extrapolation. Statistical smoothing marginally outperformed persistence in toluene forecasting; mechanistic and machine-learning forecasts did not improve on it. Randomly calibrated nominal 90\,\% intervals covered as few as 11\,\% of grouped test observations. Simulations illustrated optimism from replication and unmodelled phase effects. An exploratory siloxane study added 75 L3 and 80 D4 observations. With operational predictors, random-forest MAEs increased from 4.79/6.80 percentage points under mixed-time day-grouped evaluation to 13.80/16.75 after a day-108 temporal split; ridge had the lowest operational-feature temporal errors. This extension does not establish multi-site transfer or isolate dependence-related optimism from operating-regime shift. Performance claims should specify the prediction task, available information and unit of independence.
+We assessed whether biofilter prediction errors depend on the validation task using two datasets (72 toluene observations; 54 hydrogen-sulfide measurements across 18 conditions). Naive, mechanistic, machine-learning and hybrid models were compared under random, grouped and forward validation. For flexible learners, grouped errors reached 15 times random-split errors. A mechanistic--Gaussian-process hybrid improved prediction of withheld conditions but not residence-time extrapolation. In forward toluene forecasting, exponential smoothing only marginally improved on persistence; mechanistic and learned forecasts did not. Nominal 90\,\% intervals calibrated with random folds covered as few as 11\,\% of grouped test observations. Simulations demonstrated sensitivity to replication and operating-phase effects. An exploratory siloxane study (75 L3 and 80 D4 records) showed higher errors and changed rankings under temporal holdout. These contrasts do not isolate leakage from operating-regime shift. Reliable performance claims require task-matched validation, explicit independence units and appropriate baselines.
 \end{abstract}
 
 \begin{keyword}
@@ -71,7 +71,7 @@ Biofiltration \sep Biotrickling filter \sep Machine learning \sep Model evaluati
 
 \section*{Software and data availability}
 
-The supplied analysis notebook contains the core analyses (Datasets~A and B) and the exploratory siloxane extension (Dataset~C). The public version 1.2.1 archive contains the core analyses and their saved results; it does not contain the siloxane extension. Source datasets are identified in Section~\ref{sec:data}.
+The archived analysis package contains the core analyses (Datasets~A and B), the exploratory siloxane extension (Dataset~C), the executed notebook, and saved results. Source datasets are identified in Section~\ref{sec:data}.
 
 \begingroup
 \footnotesize
@@ -82,7 +82,7 @@ The supplied analysis notebook contains the core analyses (Datasets~A and B) and
 \textbf{Item} & \textbf{Details} \\
 \midrule
 Name & biofilter-ml-honest-validation \\
-Developers & B.~Mashadi Zamani Jalayer, A.~Rezaee, A.~Borazjani, A.~Shamsi Saeedabad \\
+Developers & A.~Rezaee, B.~Mashadi Zamani Jalayer, A.~Borazjani, A.~Shamsi Saeedabad \\
 Contact & behradmzjalayer@ut.ac.ir \\
 Year first available & 2026 \\
 Hardware required & Standard personal computer or cloud notebook (no \mbox{GPU} required) \\
@@ -91,7 +91,7 @@ Language & Python \\
 Program size & Supplied notebook: approximately 98\,kB of code and text; executed notebook approximately 2.7\,MB \\
 Run time & Approximately 31\,min for the supplied complete Kaggle run (from output-folder creation to final export) \\
 Licence & MIT \\
-Availability and cost & Free. Zenodo version 1.2.1 (core analysis): \url{https://doi.org/10.5281/zenodo.23614289}. All versions: \url{https://doi.org/10.5281/zenodo.23182467}. GitHub: \url{https://github.com/behrad2003/biofilter-ml-honest-validation} \\
+Availability and cost & Free. Zenodo archive (v1.3.0): \url{https://doi.org/10.5281/zenodo.24861023}. All versions: \url{https://doi.org/10.5281/zenodo.23182467}. GitHub: \url{https://github.com/behrad2003/biofilter-ml-honest-validation} \\
 Data & Dataset~A \citep{Xue2024}: cleaned table in the core repository. Dataset~B: \citet{ZareiData2025}. Dataset~C: \citet{SiloxaneData2026} \\
 \bottomrule
 \end{tabular}
@@ -106,7 +106,6 @@ Biofilters and biotrickling filters remove volatile organic compounds (VOCs), od
 
 Data-driven models have therefore been proposed as an alternative. Artificial neural networks have predicted the removal of H$_2$S, NH$_3$, styrene, n-hexane, trichloroethylene and VOC mixtures \citep{Rene2009, Rene2011, Rene2013, Zamir2011, Lopez2017, Baskaran2019, Dewidar2022}, and recent studies combine neuro-fuzzy systems, support vector machines, gradient boosting, metaheuristic tuning, SHAP-based interpretation and genetic-algorithm optimisation \citep{Danaee2018, Baziar2025, Zarei2025, Liu2026}. Several report test $R^2$ values near 0.99. Few have tested models on genuinely independent data, such as a second full-scale plant \citep{Barbusinski2024} or full-scale drinking-water biofilters \citep{Uzma2025}.
 
-For future wireless monitoring of biofilters, compact broadband antenna designs \citep{Mohamadzade2017} could be evaluated as communication components; their suitability for this application remains to be established.
 
 How the test data are chosen matters as much as the model. Biofilter datasets are typically long records of one or two reactors, in which consecutive samples are strongly correlated and grouped into operating phases, or factorial experiments with replicated conditions. A random split can then place neighbouring days or replicates of the same condition in both training and test sets. Such overlap can make the estimated error optimistic for deployment to new phases or conditions. Dependence-related evaluation bias is well documented in ecology, time-series forecasting and ML-based science \citep{Roberts2017, Bergmeir2012, Kapoor2023}, where grouped or forward-in-time validation is recommended. Environmental modelling has long required that models be evaluated against their intended purpose \citep{Jakeman2006, Bennett2013}, and target-oriented or spatial cross-validation has exposed much lower skill than random cross-validation for spatio-temporal ML models \citep{Meyer2018, Ploton2020}, clustered environmental data \citep{Guignard2024} and wastewater effluent forecasting \citep{Wang2026}. Nevertheless, random splitting remains common in published biofilter applications: random 80/20 splits were applied, for example, to 131 consecutive daily observations of an n-hexane biofilter \citep{Baziar2025} and to a triplicated factorial design for H$_2$S removal \citep{Zarei2025}, a shortcoming also noted in recent reviews of environmental ML \citep{Zhu2023, Cahyana2025} (Table~\ref{tab:literature}). A systematic comparison of random and dependence-aware validation across biofilter time series and replicated experiments, using the same held-out observations for simple, mechanistic and machine-learning baselines, remains limited.
 
@@ -552,7 +551,7 @@ In the simulated time series, inflation was smaller (median 1.36--1.73 for the t
 \label{sec:res_C}
 Dataset~C extends the comparison to another source study and two different siloxane targets. Adding operational predictors improved the mixed-time estimates for all four learned models, but did not eliminate the difference between mixed-time and temporal evaluation (Table~\ref{tab:resC}). With operational features, random forest and XGBoost were almost tied for L3 under day-grouped folds, whereas XGBoost had the lowest observed D4 MAE. Following the day-108 split, ridge had the lowest operational-feature MAE for both targets. Neither this ranking nor the numerical advantages over the training mean were subjected to an uncertainty analysis.
 
-The operational-feature random-forest MAE rose from 4.79 to 13.80 points for L3 and from 6.80 to 16.75 for D4; the corresponding XGBoost values rose from 4.82 to 14.16 and from 6.70 to 18.28. Ratios were approximately 2.9 and 2.5 for the forest, and 2.9 and 2.7 for XGBoost. These are task contrasts, not isolated leakage estimates: the temporal test includes a different operating-period distribution and fewer training observations. In the day-108 temporal holdout, signed biases were negative for every displayed model. Operational ridge improved on the training mean by 2.43 points for L3 and 2.22 for D4, showing lower observed MAE for ridge while substantial temporal-holdout error remained. This advantage was specific to the day-108 test: at the day-124 cutoff, the training mean had lower MAE than every learned model for both targets (Supplementary Table S11). At day 94, the lowest operational-feature MAE was obtained by random forest for L3 and the training median for D4.
+The operational-feature random-forest MAE rose from 4.79 to 13.80 points for L3 and from 6.80 to 16.75 for D4; the corresponding XGBoost values rose from 4.82 to 14.16 and from 6.68 to 18.26. Ratios were approximately 2.9 and 2.5 for the forest, and 2.9 and 2.7 for XGBoost. These are task contrasts, not isolated leakage estimates: the temporal test includes a different operating-period distribution and fewer training observations. In the day-108 temporal holdout, signed biases were negative for every displayed model. Operational ridge improved on the training mean by 2.43 points for L3 and 2.22 for D4, showing lower observed MAE for ridge while substantial temporal-holdout error remained. This advantage was specific to the day-108 test: at the day-124 cutoff, the training mean had lower MAE than every learned model for both targets (Supplementary Table S11). At day 94, the lowest operational-feature MAE was obtained by random forest for L3 and the training median for D4.
 
 \begin{table}[htbp]
 \centering
@@ -571,13 +570,13 @@ L3 & Train median & 7.67 & 15.03 & 7.67 & 15.03 \\
 L3 & Ridge & 7.62 & 13.73 & 6.72 & 12.03 \\
 L3 & SVR-RBF & 6.36 & 15.27 & 5.15 & 15.04 \\
 L3 & Random Forest & 6.15 & 13.75 & 4.79 & 13.80 \\
-L3 & XGBoost & 6.42 & 14.17 & 4.82 & 14.16 \\
+L3 & XGBoost & 6.14 & 14.21 & 4.82 & 14.16 \\
 D4 & Train mean & 9.61 & 17.16 & 9.61 & 17.16 \\
 D4 & Train median & 9.60 & 19.21 & 9.60 & 19.21 \\
 D4 & Ridge & 9.31 & 16.62 & 7.90 & 14.93 \\
 D4 & SVR-RBF & 7.54 & 15.80 & 7.44 & 18.29 \\
 D4 & Random Forest & 8.44 & 15.98 & 6.80 & 16.75 \\
-D4 & XGBoost & 8.25 & 16.26 & 6.70 & 18.28 \\
+D4 & XGBoost & 8.24 & 16.27 & 6.68 & 18.26 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -667,7 +666,7 @@ Visualization, Writing -- original draft, Writing -- review \& editing.
 \textbf{Alireza Rezaee:}
 Conceptualization, Supervision, Methodology, Writing -- review \& editing.
 
-\textbf{Arshia Borazjani:}
+\textbf{Ali Borazjani:}
 Investigation, Data curation, Software, Writing -- review \& editing.
 
 \textbf{Alireza Shamsi Saeedabad:}
@@ -697,7 +696,7 @@ public, commercial, or not-for-profit sectors.
 % =====================================================================
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-During manuscript preparation, the authors used Claude (Anthropic) for drafting assistance and support with Python code development, and ChatGPT (OpenAI) for language editing. The authors remain responsible for verifying the analyses, diagrams and final manuscript.
+During manuscript preparation, the authors used Claude (Anthropic) for drafting assistance and support with Python code development, and ChatGPT (OpenAI) for language editing, manuscript preparation and formatting assistance. All scientific claims, analyses, figures and references must be checked and approved by the authors, who remain responsible for the final work.
 
 % =====================================================================
 % DATA AVAILABILITY
@@ -705,7 +704,7 @@ During manuscript preparation, the authors used Claude (Anthropic) for drafting 
 
 \section*{Data availability}
 
-Dataset~A originates from the supplementary data of \citet{Xue2024}; the analysis uses a cleaned CSV. Dataset~B is deposited in Figshare \citep{ZareiData2025}; Dataset~C is deposited in Mendeley Data \citep{SiloxaneData2026}. The supplied notebook contains saved outputs for the retained analyses. The core code/archive identifiers are listed in Software and data availability \citep{CodeData2026}. Version 1.2.1 contains the core analysis; the expanded siloxane workflow requires a subsequent reproducibility release.
+Dataset~A originates from the supplementary data of \citet{Xue2024}; the analysis uses a cleaned CSV. Dataset~B is deposited in Figshare \citep{ZareiData2025}; Dataset~C is deposited in Mendeley Data \citep{SiloxaneData2026}. The supplied notebook contains saved outputs for the retained analyses. The code and saved results for the core analyses and the exploratory siloxane extension are archived on Zenodo \citep{CodeData2026}; the archive and repository identifiers are listed in Software and data availability.
 
 
 % =====================================================================
@@ -893,12 +892,6 @@ Hanna Meyer, Christoph Reudenbach, Tomislav Hengl, Marwan Katurji, and Thomas
 \newblock \emph{Environmental Modelling \& Software}, 101:\penalty0 1--9, 2018.
 \newblock \doi{10.1016/j.envsoft.2017.12.001}.
 
-\bibitem[Mohamadzade and Rezaee(2017)]{Mohamadzade2017}
-Bahare Mohamadzade and Alireza Rezaee.
-\newblock Compact and broadband dual sleeve monopole antenna for {GSM}, {WiMAX} and {WLAN} application.
-\newblock \emph{Microwave and Optical Technology Letters}, 59(6):1271--1277, 2017.
-\newblock \doi{10.1002/mop.30526}.
-
 \bibitem[Morales et~al.(2003)Morales, Hern{\'a}ndez, Cornab{\'e}, Revah, and
 Auria]{Morales2003}
 Marcia Morales, Sergio Hern{\'a}ndez, Thierry Cornab{\'e}, Sergio Revah,
@@ -960,13 +953,13 @@ ammonia.
 \newblock \emph{BioMed Research International}, 2013:\penalty0 463401, 2013.
 \newblock \doi{10.1155/2013/463401}.
 
-\bibitem[Rezaee et~al.(2026)]{CodeData2026}
-Alireza Rezaee, Behrad Mashadi~Zamani~Jalayer, Arshia Borazjani, and Alireza Shamsi~Saeedabad.
+\bibitem[Rezaee et~al.(2026)Rezaee, Mashadi Zamani Jalayer, Borazjani, and Shamsi Saeedabad]{CodeData2026}
+Alireza Rezaee, Behrad Mashadi~Zamani~Jalayer, Ali Borazjani, and Alireza Shamsi~Saeedabad.
 \newblock Code, data and results for: How reliable are machine-learning models
-  of biofilters? Validation leakage, naive baselines and physics-based
-  alternatives for {VOC} and {H}$_2${S} biofiltration (version 1.2.1).
-\newblock Zenodo, 2026.
-\newblock \doi{10.5281/zenodo.23614289}.
+  of biofilters? Task-matched validation, naive baselines and physics-based
+  alternatives for {VOC} and {H}$_2${S} biofiltration.
+\newblock Version 1.3.0. Zenodo, 2026.
+\newblock \doi{10.5281/zenodo.24861023}.
 
 \bibitem[Roberts et~al.(2017)Roberts, Bahn, Ciuti, Boyce, Elith,
 Guillera-Arroita, Hauenstein, Lahoz-Monfort, Schr{\"o}der, Thuiller, Warton,
