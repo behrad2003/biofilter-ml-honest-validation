@@ -1,20 +1,26 @@
+
 cff-version: 1.2.0
-message: "Please cite the software version actually used and the original data sources. Add the issued version DOI after publication."
+message: "Please cite this software and the original data sources."
 type: software
 title: "Code, data and results for: How reliable are machine-learning models of biofilters? Task-matched validation, naive baselines and physics-based alternatives for VOC and H2S biofiltration"
 version: "1.3.0"
+doi: "10.5281/zenodo.24861023"
 license: MIT
 repository-code: "https://github.com/behrad2003/biofilter-ml-honest-validation"
+
 authors:
-  - family-names: "Mashadi Zamani Jalayer"
-    given-names: "Behrad"
-    affiliation: "Department of Mechatronics, School of Intelligent Systems, University of Tehran"
   - family-names: "Rezaee"
     given-names: "Alireza"
-    affiliation: "Department of Mechatronics, School of Intelligent Systems, University of Tehran"
+    affiliation: "Department of Mechatronics, School of Intelligent Systems, College of Interdisciplinary Science and Technology, University of Tehran"
+
+  - family-names: "Mashadi Zamani Jalayer"
+    given-names: "Behrad"
+    affiliation: "Department of Mechatronics, School of Intelligent Systems, College of Interdisciplinary Science and Technology, University of Tehran"
+
   - family-names: "Borazjani"
-    given-names: "Arshia"
-    affiliation: "Department of Mechatronics, School of Intelligent Systems, University of Tehran"
+    given-names: "Ali"
+    affiliation: "Department of Mechatronics, School of Intelligent Systems, College of Interdisciplinary Science and Technology, University of Tehran"
+
   - family-names: "Shamsi Saeedabad"
     given-names: "Alireza"
-    affiliation: "Department of Mechatronics, School of Intelligent Systems, University of Tehran"
+    affiliation: "Department of Mechatronics, School of Intelligent Systems, College of Interdisciplinary Science and Technology, University of Tehran"
